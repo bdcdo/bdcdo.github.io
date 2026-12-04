@@ -245,10 +245,13 @@ html[data-lang="en"] .lang[data-lang="pt"] {
     & > * {
       grid-column: 2;
     }
+    /* Na grade, as margens não se somam com a do parágrafo vizinho como no fluxo normal: o parágrafo
+       de cima já deixa 1em (20 px). Com 0,5rem em cima e 1,75rem embaixo, sobram 28 px de cada lado. */
     & > table {
       grid-column: 1 / -1;
       justify-self: center;
-      margin-block: 2rem;
+      margin-top: 0.5rem;
+      margin-bottom: 1.75rem;
       font-size: 0.9375rem;
       line-height: 1.5;
     }
@@ -273,9 +276,10 @@ html[data-lang="en"] .lang[data-lang="pt"] {
     & > :is(h2, h3, h4):first-child {
       margin-top: 0;
     }
-    & figure,
-    & p:has(> img:only-child) {
-      margin-block: 2rem;
+    & > figure,
+    & > p:has(> img:only-child) {
+      margin-top: 0.5rem;
+      margin-bottom: 1.75rem;
       text-align: center;
     }
     & img {
