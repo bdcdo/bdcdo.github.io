@@ -12,7 +12,7 @@ interface Props {
 const { data, tags, class: classe } = Astro.props;
 ---
 
-<p class:list={["pt-1 text-sm leading-[1.5] text-texto-claro", classe]}>
+<p class:list={["pt-1 font-sans text-sm leading-[1.5] text-texto-claro", classe]}>
   <Icone icone={calendar} class="text-[0.875em]" />
   {data.getUTCFullYear()}
   {tags.map((t) => (

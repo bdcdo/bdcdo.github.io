@@ -4,7 +4,7 @@ Orientações para agentes (Claude Code e outros) que trabalham neste repositór
 
 ## O que é
 
-Site pessoal e acadêmico de Bruno da Cunha de Oliveira (brunodcdo.com.br), feito em [Astro](https://docs.astro.build) com componentes [Preact](https://preactjs.com) e [Tailwind CSS](https://tailwindcss.com) v4. Até dezembro de 2026 era um site Jekyll com o tema al-folio; o visual atual copia aquele tema e vai ser refinado aos poucos.
+Site pessoal e acadêmico de Bruno da Cunha de Oliveira (brunodcdo.com.br), feito em [Astro](https://docs.astro.build) com componentes [Preact](https://preactjs.com) e [Tailwind CSS](https://tailwindcss.com) v4. Até dezembro de 2026 era um site Jekyll com o tema al-folio; a estrutura das páginas veio de lá, e a identidade visual segue o template Typst neutro (`typst-templates/slides/neutro`): fundo branco, texto em preto e cinza, o azul de Okabe e Ito como acento, Newsreader no texto e nos títulos e IBM Plex Sans na interface (navegação, datas, tags, botões, tabelas).
 
 ## Comandos
 
@@ -34,7 +34,7 @@ Não há suíte de testes. O CI confere Prettier, `astro check`, build e links i
 | `src/lib/site.ts`        | Nome, descrição, redes sociais e itens do menu                                                                                |
 | `src/textos/`            | Apresentação da página inicial (`sobre-pt.md`, `sobre-en.md`)                                                                 |
 | `src/assets/`            | Imagens otimizadas no build (foto, capas das publicações)                                                                     |
-| `public/`                | Arquivos servidos como estão: PDFs em `assets/pdf/`, fontes Roboto, `robots.txt`, `CNAME`, `.nojekyll`                        |
+| `public/`                | Arquivos servidos como estão: PDFs em `assets/pdf/`, `_headers`, `robots.txt`, `CNAME`, `.nojekyll`                           |
 | `src/styles/global.css`  | Tailwind, cores do tema (claro e escuro) e estilo do texto corrido (`.prosa`)                                                 |
 
 ## Tarefas comuns
@@ -63,5 +63,5 @@ Não há suíte de testes. O CI confere Prettier, `astro check`, build e links i
 - Ações do GitHub fixadas pelo SHA completo, com a versão em comentário; o Dependabot propõe atualizações por mês, com 7 dias de espera.
 - `src/lib/icones.ts` saiu das fontes de ícone que o al-folio usava (Font Awesome, Academicons, Tabler), com um export por ícone, para o JavaScript do navegador levar só os usados. O componente `Icone.tsx` desenha qualquer um deles, nas páginas `.astro` (sem JavaScript) e nos componentes Preact. Para um ícone novo, acrescentar o caminho SVG à mão, respeitando a licença do pacote de origem.
 - Posts e resenhas usam `.prosa texto-longo` (em `global.css`): coluna de leitura de 42rem numa grade da largura do site, texto justificado com hifenização (o `<article>` tem `lang="pt-BR"`; sem ele o navegador hifeniza pela língua do visitante) e alinhado à esquerda no celular. Tabelas filhas diretas do texto ocupam a grade inteira, centralizadas.
-- Desempenho: CSS embutido nas páginas (`build.inlineStylesheets`), `prefetch` ao passar o mouse e `image.layout: "constrained"` (srcset nas imagens do Markdown) ficam em `astro.config.mjs`; cache longo de `_astro/` e fontes em `public/_headers`. Antes de mexer em imagem ou CSS global, medir com Lighthouse (celular) na prévia da Cloudflare: em 12/2026 todas as páginas davam 100 de desempenho, CLS 0 e LCP ≤ 1,3 s.
+- Desempenho: CSS embutido nas páginas (`build.inlineStylesheets`), `prefetch` ao passar o mouse e `image.layout: "constrained"` (srcset nas imagens do Markdown) ficam em `astro.config.mjs`; cache longo de `_astro/` (inclui as fontes) em `public/_headers`. As fontes vêm do Google Fonts pela API de fontes do Astro (`fonts` em `astro.config.mjs` e `<Font>` em `Base.astro`): são baixadas no build, servidas pelo site e ganham fontes de reserva com as mesmas medidas, o que mantém o CLS em 0. Cor nova precisa passar de 4,5:1 sobre o fundo e sobre a zebra das tabelas nos dois temas (as razões atuais estão no comentário do `:root`). Antes de mexer em imagem ou CSS global, medir com Lighthouse (celular) na prévia da Cloudflare: em 12/2026 todas as páginas davam 100 de desempenho, CLS 0 e LCP ≤ 1,3 s.
 - Tabelas em Markdown dentro de `.prosa` seguem o estilo dos slides do template Insper: cabeçalho chapado na cor do tema com texto branco, corpo zebrado, sem bordas e algarismos de largura fixa (`global.css`). Alinhe à direita as colunas de números (`---:`).

@@ -79,7 +79,7 @@ export default function Navegacao({ itens, atual, nome, mostraNome }: Props) {
   return (
     <div class="max-w-site mx-auto flex flex-wrap items-center px-[15px]">
       {mostraNome && (
-        <a href="/" class="text-texto py-[5px] text-xl leading-[30px] font-thin hover:no-underline">
+        <a href="/" class="text-texto py-[5px] font-serif text-[1.3rem] leading-[30px] font-medium hover:no-underline">
           {nome}
         </a>
       )}
@@ -104,7 +104,7 @@ export default function Navegacao({ itens, atual, nome, mostraNome }: Props) {
             <a
               href={item.href}
               aria-current={ativo(item.href) ? "page" : undefined}
-              class={`hover:text-tema block p-2 hover:no-underline ${ativo(item.href) ? "font-normal" : ""} text-texto`}
+              class={`hover:text-tema block p-2 hover:no-underline ${ativo(item.href) ? "font-semibold" : ""} text-texto`}
             >
               <span class="lang" data-lang="pt">
                 {item.pt}

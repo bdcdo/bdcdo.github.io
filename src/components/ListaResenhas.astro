@@ -36,7 +36,7 @@ const { lista } = Astro.props;
               )}
             </div>
             <div class="w-2/3 px-[15px]">
-              <div class="font-normal">
+              <div class="font-semibold">
                 <a href={urlResenha(r)} class="text-texto hover:text-tema">
                   {r.data.titulo}
                 </a>
@@ -47,7 +47,7 @@ const { lista } = Astro.props;
               <div>
                 <Estrelas nota={r.data.nota} />
               </div>
-              <div class="text-sm text-texto-claro">{dataPorExtenso(r.data.data)}</div>
+              <div class="font-sans text-sm text-texto-claro">{dataPorExtenso(r.data.data)}</div>
             </div>
           </div>
         </li>

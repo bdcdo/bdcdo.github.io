@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig } from "astro/config";
+import { defineConfig, fontProviders } from "astro/config";
 import preact from "@astrojs/preact";
 import mdx from "@astrojs/mdx";
 import { satteri } from "@astrojs/markdown-satteri";
@@ -14,8 +14,34 @@ export default defineConfig({
     // a primeira pintura (o Lighthouse estimava 130 ms a menos no FCP e no LCP).
     inlineStylesheets: "always",
   },
-  // Ao passar o mouse (ou tocar) num link interno, a página seguinte já começa a baixar.
+  // Ao passar o mouse (ou tocar) num link interno, a página seguinte já começa a baixar; nos navegadores
+  // com Speculation Rules (Chrome, Edge), ela é pré-renderizada e abre na hora.
   prefetch: { prefetchAll: true, defaultStrategy: "hover" },
+  experimental: { clientPrerender: true },
+  // Fontes baixadas do Google Fonts no build e servidas pelo próprio site (_astro/fonts/), com fontes
+  // de reserva ajustadas às medidas de cada uma, para o texto não pular quando a fonte chega (CLS).
+  // Newsreader no texto e nos títulos; IBM Plex Sans (a do template Typst neutro) na interface:
+  // navegação, datas, tags, botões, tabelas e legendas.
+  fonts: [
+    {
+      provider: fontProviders.google(),
+      name: "Newsreader",
+      cssVariable: "--fonte-newsreader",
+      weights: ["200 800"],
+      styles: ["normal", "italic"],
+      subsets: ["latin"],
+      fallbacks: ["Georgia", "serif"],
+    },
+    {
+      provider: fontProviders.google(),
+      name: "IBM Plex Sans",
+      cssVariable: "--fonte-plex",
+      weights: ["400", "500", "600"],
+      styles: ["normal"],
+      subsets: ["latin"],
+      fallbacks: ["Arial", "sans-serif"],
+    },
+  ],
   // Imagens do Markdown e do <Picture> saem com srcset e sizes: o celular baixa a largura de que precisa.
   image: { layout: "constrained" },
   markdown: {

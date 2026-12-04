@@ -11,13 +11,13 @@ const { titulo, subtitulo, data, tags, publicadoOriginalmente } = post.data;
 ---
 
 <li class="border-b border-divisoria py-8">
-  <h2 class="mb-2 text-[1.75rem] leading-[1.2] font-light">
+  <h2 class="mb-2 text-[1.75rem] leading-[1.2] font-medium">
     <a href={urlPost(post)} class="text-texto hover:text-tema hover:no-underline">
       {titulo}
     </a>
   </h2>
   {subtitulo && <p class="mb-4">{subtitulo}</p>}
-  <p class="text-sm leading-[1.5] text-texto-claro">
+  <p class="font-sans text-sm leading-[1.5] text-texto-claro">
     {minutosDeLeitura(post.body)} min de leitura <span class="mx-2">&middot;</span>
     {dataPorExtenso(data)}
     {publicadoOriginalmente && (

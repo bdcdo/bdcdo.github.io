@@ -1,17 +1,20 @@
 @import "tailwindcss";
-@import "./roboto.css";
 
 /* Tema escuro escolhido pelo botão (html[data-theme="dark"]), não só pela preferência do sistema. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* Cores do tema al-folio que o site usava; os nomes viram classes (bg-fundo, text-tema...). */
+/* Identidade a partir do template Typst neutro (typst-templates/slides/neutro): fundo branco, texto
+   em preto e cinza e o azul da paleta de Okabe e Ito como único acento. Newsreader no texto e nos
+   títulos; IBM Plex Sans na interface (classe font-sans). As famílias vêm do <Font> do Astro. */
 @theme inline {
-  --font-sans: Roboto, sans-serif;
-  --font-mono: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --font-serif: var(--fonte-newsreader);
+  --font-sans: var(--fonte-plex);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   --color-fundo: var(--fundo);
   --color-texto: var(--texto);
   --color-texto-claro: var(--texto-claro);
   --color-tema: var(--tema);
+  --color-tema-forte: var(--tema-forte);
   --color-divisoria: var(--divisoria);
   --color-codigo: var(--codigo);
   --color-topo-fundo: var(--topo-fundo);
@@ -19,38 +22,41 @@
   --container-site: 1080px;
 }
 
+/* Contraste (WCAG) calculado sobre o fundo de cada tema e sobre a linha zebrada das tabelas:
+   claro: texto 17,4:1; texto-claro 8,9:1; azul 5,2:1 (4,8:1 na zebra); azul do hover 7,4:1.
+   escuro: texto 15,0:1; texto-claro 8,1:1; azul celeste 8,0:1 (7,2:1 na zebra); hover 10,2:1.
+   Links no meio do texto são sublinhados, porque a cor sozinha não os separa do texto. */
 :root {
-  --fundo: #f5f5f4;
-  --texto: #1c1917;
-  /* Cinza do al-folio (#6b7280) escurecido: passava só 4,4:1 sobre o fundo; este dá 5,3:1 (WCAG AA). */
-  --texto-claro: #5f6672;
-  --tema: #0f766e;
-  --divisoria: rgba(0, 0, 0, 0.1);
-  --codigo: rgba(15, 118, 110, 0.06);
-  /* tabelas no estilo dos slides (template Insper): cabeçalho chapado e corpo zebrado */
-  --tabela-cabecalho: #0f766e;
-  --tabela-linha: #ffffff;
-  --tabela-zebra: #ebebea;
-  --topo-fundo: rgba(28, 25, 23, 0.4);
-  --topo-texto: #f5f5f4;
+  --fundo: #ffffff;
+  --texto: #1a1a1a; /* tinta */
+  --texto-claro: #4a4a4a; /* tinta-suave */
+  --tema: #0072b2; /* azul de Okabe e Ito */
+  --tema-forte: #005a8c;
+  --divisoria: #e5e5e5;
+  --fio: #1a1a1a; /* fios das tabelas, como no template */
+  --zebra: #f5f5f5;
+  --codigo: #f0f0f0;
+  --topo-fundo: rgba(26, 26, 26, 0.55);
+  --topo-texto: #ffffff;
   color-scheme: light;
 }
 
 html[data-theme="dark"] {
-  --fundo: #0d1117;
-  --texto: #d8dadf;
-  --texto-claro: #8b949e; /* 6,2:1 sobre o fundo escuro; o #6b7280 dava 3,9:1 */
-  --tema: #4a9a8e;
-  --divisoria: #2d333b;
-  --codigo: #1a2332;
-  --tabela-linha: #161b22;
-  --tabela-zebra: #1f2630;
-  --topo-fundo: rgba(245, 245, 244, 0.5);
-  --topo-texto: #1c1917;
+  --fundo: #121417;
+  --texto: #e8e8e6;
+  --texto-claro: #a8acb3;
+  --tema: #56b4e9; /* celeste de Okabe e Ito */
+  --tema-forte: #8cc8f0;
+  --divisoria: #2a2e34;
+  --fio: #a8acb3;
+  --zebra: #1b1e23;
+  --codigo: #1b2129;
+  --topo-fundo: rgba(232, 232, 230, 0.6);
+  --topo-texto: #121417;
   color-scheme: dark;
 }
 
-/* Troca de tema com transição suave, como no al-folio (classe posta por 750 ms). */
+/* Troca de tema com transição suave (classe posta por 750 ms pelo botão). */
 html.transicao-tema,
 html.transicao-tema *,
 html.transicao-tema *::before,
@@ -67,18 +73,31 @@ html[data-lang="en"] .lang[data-lang="pt"] {
 
 @layer base {
   body {
-    @apply bg-fundo text-texto font-sans text-base leading-6 font-light;
+    @apply bg-fundo text-texto font-serif;
+    font-size: 1.125rem;
+    line-height: 1.6;
+    font-weight: 400;
+    font-optical-sizing: auto;
+    font-kerning: normal;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   a {
-    @apply text-tema hover:underline;
+    @apply text-tema hover:text-tema-forte hover:underline;
   }
 
   strong,
   b {
+    font-weight: 600;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
     font-weight: 500;
+    letter-spacing: -0.01em;
   }
 
   hr {
@@ -86,7 +105,7 @@ html[data-lang="en"] .lang[data-lang="pt"] {
   }
 }
 
-/* Texto corrido de páginas e posts: as mesmas medidas que o al-folio aplicava a <article>. */
+/* Texto corrido de páginas e posts. */
 @layer components {
   .prosa {
     & p,
@@ -104,7 +123,7 @@ html[data-lang="en"] .lang[data-lang="pt"] {
     & h4,
     & h5,
     & h6 {
-      font-weight: 300;
+      font-weight: 500;
       line-height: 1.2;
       margin-bottom: 0.5rem;
     }
@@ -112,17 +131,15 @@ html[data-lang="en"] .lang[data-lang="pt"] {
       font-size: 2.5rem;
     }
     & h2 {
-      font-size: 2rem;
-    }
-    & h3 {
       font-size: 1.75rem;
     }
+    & h3 {
+      font-size: 1.4rem;
+    }
     & h4 {
-      font-size: 1.5rem;
+      font-size: 1.2rem;
     }
-    & h5 {
-      font-size: 1.25rem;
-    }
+    & h5,
     & h6 {
       font-size: 1rem;
     }
@@ -131,7 +148,7 @@ html[data-lang="en"] .lang[data-lang="pt"] {
     }
     & ul,
     & ol {
-      padding-left: 40px;
+      padding-left: 1.75em;
     }
     & ul {
       list-style: disc;
@@ -139,26 +156,29 @@ html[data-lang="en"] .lang[data-lang="pt"] {
     & ol {
       list-style: decimal;
     }
+    & li::marker {
+      color: var(--tema);
+    }
     & li > p {
       margin-bottom: 0.25rem;
     }
-    /* Links no meio do texto ficam sublinhados: no tema escuro nenhuma cor separa o link do texto
-       com 3:1 sem perder 4,5:1 sobre o fundo, então a cor sozinha não basta (WCAG 1.4.1). */
+    /* Links no meio do texto ficam sublinhados: a cor sozinha não basta (WCAG 1.4.1). */
     & a {
       text-decoration: underline;
+      text-decoration-thickness: 1px;
       text-underline-offset: 0.15em;
     }
     & blockquote {
-      @apply border-tema bg-fundo my-[1.5em] border-l-[5px] p-[1em] text-[1.2rem] leading-[1.5];
+      @apply border-tema bg-codigo my-[1.5em] border-l-[3px] px-[1.25em] py-[1em];
       & p:last-child {
         margin-bottom: 0;
       }
     }
     & code {
-      @apply bg-codigo text-tema rounded-[3px] px-[3px] py-[3px] font-mono text-[87.5%];
+      @apply bg-codigo text-texto rounded-[3px] px-[0.3em] py-[0.1em] font-mono text-[0.85em];
     }
     & pre {
-      @apply bg-codigo text-tema overflow-x-auto rounded-md px-3 py-1.5 font-mono text-[14px] leading-[1.5];
+      @apply bg-codigo text-texto overflow-x-auto rounded-md px-4 py-3 font-mono text-[0.875rem] leading-[1.6];
       & code {
         @apply bg-transparent p-0 text-inherit;
         font-size: inherit;
@@ -172,51 +192,41 @@ html[data-lang="en"] .lang[data-lang="pt"] {
       @apply sombra-1 rounded;
     }
     & figcaption {
-      @apply text-texto-claro mt-3 text-center text-sm;
+      @apply text-texto-claro mt-3 text-center font-sans text-sm;
     }
-    /* Tabelas no estilo dos slides do template Insper: cabeçalho na cor do tema com texto branco
-       em negrito, corpo zebrado, sem bordas e algarismos de largura fixa. Em tela estreita, a
-       tabela rola na horizontal em vez de espremer as colunas. */
+    /* Tabelas no estilo do template Typst neutro: fio grosso sobre o cabeçalho e fio médio sob ele,
+       cabeçalho em negrito, corpo zebrado, sem bordas verticais, algarismos de largura fixa e a fonte
+       da interface. Em tela estreita, a tabela rola na horizontal em vez de espremer as colunas. */
     & table {
       display: block;
       width: max-content;
       max-width: 100%;
       overflow-x: auto;
       border-collapse: collapse;
+      font-family: var(--font-sans);
       font-variant-numeric: tabular-nums;
       & th,
       & td {
-        padding: 0.5rem 0.9rem;
-      }
-      /* Fundo na linha, não na célula: com a tabela deslocada em fração de pixel, o fundo por célula
-         deixava frestas claras entre as colunas do cabeçalho. */
-      & thead tr {
-        background-color: var(--tabela-cabecalho);
+        padding: 0.45rem 0.9rem;
       }
       & thead th {
-        color: #ffffff;
-        font-weight: 500;
+        border-top: 2px solid var(--fio);
+        border-bottom: 1px solid var(--fio);
+        font-weight: 600;
         vertical-align: bottom;
       }
-      & tbody tr {
-        background-color: var(--tabela-linha);
-      }
       & tbody tr:nth-child(even) {
-        background-color: var(--tabela-zebra);
+        background-color: var(--zebra);
       }
-      @media (max-width: 575px) {
-        font-size: 0.875rem;
-        & th,
-        & td {
-          padding: 0.4rem 0.6rem;
-        }
+      & tbody tr:last-child td {
+        border-bottom: 1px solid var(--fio);
       }
     }
     & hr {
       margin: 2rem 0;
     }
     & .footnotes {
-      @apply border-divisoria mt-8 border-t pt-4 text-sm;
+      @apply border-divisoria mt-8 border-t pt-4 text-base;
     }
   }
 }
@@ -229,9 +239,9 @@ html[data-lang="en"] .lang[data-lang="pt"] {
 @layer components {
   .texto-longo {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) min(42rem, 100%) minmax(0, 1fr);
-    font-size: 1.125rem;
-    line-height: 1.75;
+    grid-template-columns: minmax(0, 1fr) min(40rem, 100%) minmax(0, 1fr);
+    font-size: 1.25rem;
+    line-height: 1.6;
     & > * {
       grid-column: 2;
     }
@@ -239,7 +249,7 @@ html[data-lang="en"] .lang[data-lang="pt"] {
       grid-column: 1 / -1;
       justify-self: center;
       margin-block: 2rem;
-      font-size: 1rem;
+      font-size: 0.9375rem;
       line-height: 1.5;
     }
     & p,
@@ -252,7 +262,7 @@ html[data-lang="en"] .lang[data-lang="pt"] {
       text-wrap: pretty;
     }
     & p {
-      margin-bottom: 1.25em;
+      margin-bottom: 1em;
     }
     & :is(h2, h3, h4) {
       text-wrap: balance;
@@ -275,12 +285,12 @@ html[data-lang="en"] .lang[data-lang="pt"] {
       text-align: center;
     }
     & blockquote {
-      font-size: 1.125rem;
+      font-style: italic;
     }
     & .footnotes {
       margin-top: 3rem;
-      font-size: 0.9375rem;
-      line-height: 1.6;
+      font-size: 1rem;
+      line-height: 1.55;
       & li {
         margin-bottom: 0.5rem;
       }
@@ -290,20 +300,25 @@ html[data-lang="en"] .lang[data-lang="pt"] {
       /* O Markdown gera um título "Notas" com a classe sr-only; aqui ele aparece, discreto. */
       & h2 {
         margin: 0 0 1rem;
-        font-size: 0.875rem;
-        font-weight: 500;
+        font-family: var(--font-sans);
+        font-size: 0.8125rem;
+        font-weight: 600;
         letter-spacing: 0.06em;
         text-transform: uppercase;
         color: var(--texto-claro);
       }
     }
-    & sup a {
-      text-decoration: none;
-      padding-inline: 0.1em;
+    & sup {
+      font-family: var(--font-sans);
+      font-size: 0.65em;
+      & a {
+        text-decoration: none;
+        padding-inline: 0.1em;
+      }
     }
     @media (max-width: 575px) {
-      font-size: 1.0625rem;
-      line-height: 1.7;
+      font-size: 1.1875rem;
+      line-height: 1.55;
       & p,
       & li,
       & .footnotes {
@@ -320,11 +335,11 @@ html[data-lang="en"] .lang[data-lang="pt"] {
   }
 }
 
-/* Sombra "z-depth-1" do Material Design Bootstrap, usada nas fotos e capas. */
+/* Sombra leve das fotos e capas. */
 @utility sombra-1 {
   box-shadow:
-    0 2px 5px 0 rgba(0, 0, 0, 0.16),
-    0 2px 10px 0 rgba(0, 0, 0, 0.12);
+    0 1px 3px 0 rgba(0, 0, 0, 0.12),
+    0 2px 8px 0 rgba(0, 0, 0, 0.1);
 }
 
 /* Barra de progresso da leitura, logo abaixo da barra de navegação. */
@@ -345,7 +360,7 @@ progress.progresso {
 }
 
 /* Capa ampliada (medium-zoom): por cima da barra de navegação fixa, sobre o fundo do tema quase
-   opaco, como no al-folio. O !important vence a cor que o medium-zoom põe no style do elemento. */
+   opaco. O !important vence a cor que o medium-zoom põe no style do elemento. */
 .medium-zoom-overlay,
 .medium-zoom-image--opened {
   z-index: 30;
@@ -354,10 +369,12 @@ progress.progresso {
   background: color-mix(in srgb, var(--fundo) 93%, transparent) !important;
 }
 
-/* Título principal das páginas (40 px, fino), o .post-title do al-folio. */
+/* Título principal das páginas. */
 @utility titulo-pagina {
   margin-bottom: 0.5rem;
-  font-size: 2.5rem;
-  line-height: 1.2;
-  font-weight: 300;
+  font-size: 2.75rem;
+  line-height: 1.1;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }

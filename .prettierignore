@@ -1,7 +1,5 @@
 dist/
 .astro/
 package-lock.json
-# @font-face da Roboto copiado do CSS do Google Fonts
-src/styles/roboto.css
 # conteúdo importado do Substack: o texto fica como veio
 src/content/blog/**/*.md

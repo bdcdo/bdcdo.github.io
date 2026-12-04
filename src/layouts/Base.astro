@@ -2,6 +2,7 @@
 // Moldura de todas as páginas: <head> com metadados e Open Graph, barra de navegação fixa,
 // barra de progresso da rolagem, conteúdo centralizado (1080 px) e botão de voltar ao topo.
 import "../styles/global.css";
+import { Font } from "astro:assets";
 import Navegacao from "../components/Navegacao";
 import Rolagem from "../components/Rolagem";
 import { resenhas } from "../lib/conteudo";
@@ -40,7 +41,8 @@ const favicon = `data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 
     <link rel="canonical" href={canonico} />
     <link rel="icon" href={favicon} />
     <link rel="alternate" type="application/rss+xml" title={`Blog | ${SITE.nome}`} href="/feed.xml" />
-    <link rel="preload" href="/assets/fonts/roboto/roboto-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <Font cssVariable="--fonte-newsreader" preload={[{ style: "normal" }]} />
+    <Font cssVariable="--fonte-plex" preload={[{ weight: "400" }]} />
 
     <meta property="og:site_name" content={SITE.nome} />
     <meta property="og:type" content={tipoOg} />
@@ -76,7 +78,10 @@ const favicon = `data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 
   </head>
   <body class="pt-[57px]">
     <header>
-      <nav class="fixed inset-x-0 top-0 z-20 border-b border-divisoria bg-fundo px-4 py-2 opacity-95" aria-label="Principal">
+      <nav
+        class="fixed inset-x-0 top-0 z-20 border-b border-divisoria bg-fundo px-4 py-2 font-sans text-[0.9375rem] opacity-95"
+        aria-label="Principal"
+      >
         <Navegacao client:load itens={menu} atual={atual} nome={SITE.nome} mostraNome={atual !== "/"} />
       </nav>
       <Rolagem client:idle />
