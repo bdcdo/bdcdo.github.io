@@ -4,6 +4,7 @@ import preact from "@astrojs/preact";
 import mdx from "@astrojs/mdx";
 import { satteri } from "@astrojs/markdown-satteri";
 import tailwindcss from "@tailwindcss/vite";
+import fontesEnxutas from "./integracoes/fontes-enxutas.mjs";
 
 export default defineConfig({
   site: "https://brunodcdo.com.br",
@@ -51,7 +52,7 @@ export default defineConfig({
       },
     }),
   },
-  integrations: [preact(), mdx()],
+  integrations: [preact(), mdx(), fontesEnxutas()],
   vite: {
     plugins: [tailwindcss()],
   },

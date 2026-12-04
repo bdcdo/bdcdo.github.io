@@ -3,8 +3,7 @@
 // barra de progresso da rolagem, conteúdo centralizado (1080 px) e botão de voltar ao topo.
 import "../styles/global.css";
 import { Font } from "astro:assets";
-import Navegacao from "../components/Navegacao";
-import Rolagem from "../components/Rolagem";
+import Navegacao from "../components/Navegacao.astro";
 import { resenhas } from "../lib/conteudo";
 import { MENU, SITE } from "../lib/site";
 
@@ -82,12 +81,87 @@ const favicon = `data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 
         class="fixed inset-x-0 top-0 z-20 border-b border-divisoria bg-fundo px-4 py-2 font-sans text-[0.9375rem] opacity-95"
         aria-label="Principal"
       >
-        <Navegacao client:load itens={menu} atual={atual} nome={SITE.nome} mostraNome={atual !== "/"} />
+        <Navegacao itens={menu} atual={atual} nome={SITE.nome} mostraNome={atual !== "/"} />
       </nav>
-      <Rolagem client:idle />
+      <progress id="progresso" class="progresso fixed top-[56px] left-0 z-10 h-[2px] w-full" value="0" max="1" aria-hidden="true"></progress>
     </header>
     <main class="mx-auto mt-12 mb-12 max-w-site px-[15px]">
       <slot />
     </main>
+    <button
+      type="button"
+      id="voltar-topo"
+      aria-label="Voltar ao topo"
+      title="Voltar ao topo"
+      tabindex="-1"
+      class="pointer-events-none fixed right-[30px] bottom-[30px] z-10 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-0 bg-topo-fundo text-topo-texto opacity-0 transition-opacity duration-300 data-[visivel]:pointer-events-auto data-[visivel]:opacity-100"
+    >
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="fill-current">
+        <path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z"></path>
+      </svg>
+    </button>
+
+    <!-- Menu do celular, botão de tema, barra de progresso e voltar ao topo, sem framework: este
+         script vai embutido na página, roda uma vez e não baixa nada. -->
+    <script is:inline>
+      (function () {
+        var h = document.documentElement;
+
+        var botaoMenu = document.getElementById("botao-menu");
+        var menu = document.getElementById("menu-principal");
+        botaoMenu.addEventListener("click", function () {
+          var aberto = botaoMenu.getAttribute("aria-expanded") !== "true";
+          botaoMenu.setAttribute("aria-expanded", String(aberto));
+          botaoMenu.setAttribute("aria-label", aberto ? "Fechar menu" : "Abrir menu");
+          menu.toggleAttribute("data-aberto", aberto);
+        });
+
+        var proximo = { system: "light", light: "dark", dark: "system" };
+        var escuroNoSistema = matchMedia("(prefers-color-scheme: dark)");
+        function aplicaTema(ajuste) {
+          h.classList.add("transicao-tema");
+          setTimeout(function () {
+            h.classList.remove("transicao-tema");
+          }, 750);
+          h.dataset.themeSetting = ajuste;
+          h.dataset.theme = ajuste === "system" ? (escuroNoSistema.matches ? "dark" : "light") : ajuste;
+        }
+        document.getElementById("botao-tema").addEventListener("click", function () {
+          var novo = proximo[h.dataset.themeSetting || "system"];
+          try {
+            localStorage.setItem("theme", novo);
+          } catch (e) {} // armazenamento bloqueado: o tema muda só nesta página
+          aplicaTema(novo);
+        });
+        escuroNoSistema.addEventListener("change", function () {
+          if ((h.dataset.themeSetting || "system") === "system") aplicaTema("system");
+        });
+
+        // Um ouvinte de rolagem, limitado a um quadro de animação por vez.
+        var barra = document.getElementById("progresso");
+        var topo = document.getElementById("voltar-topo");
+        var pendente = false;
+        function atualiza() {
+          pendente = false;
+          barra.max = Math.max(1, h.scrollHeight - innerHeight);
+          barra.value = scrollY;
+          var visivel = scrollY > 1;
+          topo.toggleAttribute("data-visivel", visivel);
+          topo.tabIndex = visivel ? 0 : -1;
+        }
+        function agenda() {
+          if (!pendente) {
+            pendente = true;
+            requestAnimationFrame(atualiza);
+          }
+        }
+        addEventListener("scroll", agenda, { passive: true });
+        addEventListener("resize", agenda);
+        atualiza();
+        topo.addEventListener("click", function () {
+          scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+        });
+      })();
+    </script>
   </body>
 </html>

@@ -346,6 +346,17 @@ html[data-lang="en"] .lang[data-lang="pt"] {
     0 2px 8px 0 rgba(0, 0, 0, 0.1);
 }
 
+/* Ícone do botão de tema: só aparece o do ajuste atual (o script do <head> define o atributo). */
+.icone-tema {
+  display: none;
+}
+html:not([data-theme-setting]) .icone-tema[data-ajuste="system"],
+html[data-theme-setting="system"] .icone-tema[data-ajuste="system"],
+html[data-theme-setting="light"] .icone-tema[data-ajuste="light"],
+html[data-theme-setting="dark"] .icone-tema[data-ajuste="dark"] {
+  display: inline;
+}
+
 /* Barra de progresso da leitura, logo abaixo da barra de navegação. */
 progress.progresso {
   appearance: none;

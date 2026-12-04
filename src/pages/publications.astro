@@ -43,7 +43,13 @@ import refsEn from "../data/bibliography/refs-en.bib?raw";
     });
   }
 
-  // Capas ampliáveis com medium-zoom; a cor do fundo vem do CSS (.medium-zoom-overlay em global.css).
-  import mediumZoom from "medium-zoom";
-  mediumZoom("[data-zoomable]");
+  // Capas ampliáveis com medium-zoom, baixado só no primeiro clique numa capa (nada de JavaScript a
+  // mais no carregamento). A cor do fundo vem do CSS (.medium-zoom-overlay em global.css).
+  let zoom: Promise<import("medium-zoom").Zoom> | undefined;
+  document.addEventListener("click", async (evento) => {
+    const capa = (evento.target as Element).closest<HTMLImageElement>("img[data-zoomable]");
+    if (!capa) return;
+    zoom ??= import("medium-zoom").then(({ default: mediumZoom }) => mediumZoom("[data-zoomable]"));
+    (await zoom).open({ target: capa });
+  });
 </script>
