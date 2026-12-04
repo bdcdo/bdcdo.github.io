@@ -28,7 +28,7 @@ const { lista } = Astro.props;
                     fallbackFormat="webp"
                     widths={[200, 400]}
                     width={400}
-                    sizes="200px"
+                    sizes="(min-width: 576px) 150px, 33vw"
                     alt={`Capa de ${r.data.titulo}`}
                     class="sombra-1 h-auto w-full rounded"
                   />

@@ -46,14 +46,15 @@ const BOTAO =
                       src={c.imagem}
                       formats={["avif"]}
                       fallbackFormat="webp"
-                      widths={[200, 400]}
-                      width={400}
-                      sizes="200px"
+                      widths={[200, 400, 800]}
+                      width={800}
+                      sizes="(min-width: 576px) 150px, calc(100vw - 64px)"
                       alt={p.titulo}
                       data-zoomable
                       data-zoom-src={c.ampliada}
                       class="sombra-1 h-auto w-full cursor-zoom-in rounded"
                       loading={primeiraCapaJa && g === 0 && i === 0 ? "eager" : "lazy"}
+                      fetchpriority={primeiraCapaJa && g === 0 && i === 0 ? "high" : undefined}
                     />
                   )}
                 </div>

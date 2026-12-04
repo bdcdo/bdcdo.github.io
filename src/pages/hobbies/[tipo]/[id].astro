@@ -23,27 +23,27 @@ const imagemOg = capa ? (await getImage({ src: capa, width: 800, format: "jpg" }
   imagem={imagemOg}
   tipoOg="article"
 >
-  <article>
-    <p class="mb-4 text-sm text-texto-claro">
+  <article lang="pt-BR">
+    <p class="mx-auto mb-4 max-w-[42rem] text-sm text-texto-claro">
       <a href="/hobbies/">Hobbies</a> · <a href={urlTipoResenha(tipo)}>{t.plural}</a>
     </p>
-    <div class="-mx-[15px] flex flex-wrap">
+    <div class="mx-auto mb-8 flex max-w-[42rem] flex-wrap gap-x-[30px] border-b border-divisoria pb-4">
       {capa && (
-        <div class="mb-4 w-1/2 px-[15px] sm:w-1/4">
+        <div class="mb-4 w-1/2 sm:w-[168px]">
           <Picture
             src={capa}
             formats={["avif"]}
             fallbackFormat="webp"
             widths={[300, 600]}
             width={600}
-            sizes="(min-width: 576px) 25vw, 50vw"
+            sizes="(min-width: 576px) 168px, 50vw"
             alt={`Capa de ${titulo}`}
             class="sombra-1 h-auto w-full rounded"
             loading="eager"
           />
         </div>
       )}
-      <header class="mb-4 w-full px-[15px] sm:flex-1">
+      <header class="mb-4 w-full sm:flex-1">
         <h1 class="titulo-pagina">{titulo}</h1>
         <p>
           {t.singular} ({ano}), {t.autoria} {autoria}
@@ -54,7 +54,7 @@ const imagemOg = capa ? (await getImage({ src: capa, width: 800, format: "jpg" }
         <p class="text-sm text-texto-claro">Resenha de {dataPorExtenso(data)}</p>
       </header>
     </div>
-    <div class="prosa">
+    <div class="prosa texto-longo">
       <Content />
     </div>
   </article>
