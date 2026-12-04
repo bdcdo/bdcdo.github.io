@@ -4,7 +4,8 @@
 // Os .bib vêm do Zotero e só usam o LaTeX mínimo (\&, \%, \$ e chaves de proteção de maiúsculas);
 // se um dia aparecer acento em LaTeX ({\'a}), é preciso ampliar `limpaLatex`.
 
-export type Lingua = "pt" | "en";
+import type { Lingua } from "./site";
+export type { Lingua };
 
 export interface Autor {
   nome: string;

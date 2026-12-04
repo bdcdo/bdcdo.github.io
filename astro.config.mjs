@@ -15,10 +15,9 @@ export default defineConfig({
     // a primeira pintura (o Lighthouse estimava 130 ms a menos no FCP e no LCP).
     inlineStylesheets: "always",
   },
-  // Ao passar o mouse (ou tocar) num link interno, a página seguinte já começa a baixar; nos navegadores
-  // com Speculation Rules (Chrome, Edge), ela é pré-renderizada e abre na hora.
+  // Ao passar o mouse (ou tocar) num link interno, a página seguinte já começa a baixar (Safari e
+  // Firefox). No Chrome e no Edge, quem faz isso é o <script type="speculationrules"> de Base.astro.
   prefetch: { prefetchAll: true, defaultStrategy: "hover" },
-  experimental: { clientPrerender: true },
   // Fontes baixadas do Google Fonts no build e servidas pelo próprio site (_astro/fonts/), com fontes
   // de reserva ajustadas às medidas de cada uma, para o texto não pular quando a fonte chega (CLS).
   // Newsreader no texto e nos títulos; IBM Plex Sans (a do template Typst neutro) na interface:

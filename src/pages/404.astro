@@ -1,32 +1,18 @@
 ---
-// Página de erro: avisa e volta para a página inicial em 3 segundos, como no site anterior.
+// Página de erro (a mesma para as duas línguas): avisa e volta para a página inicial em 3 segundos.
 import Base from "../layouts/Base.astro";
 ---
 
-<Base titulo="Página não encontrada" descricao="Parece que houve um engano. Não existe nada aqui." semIndice>
+<Base titulo="Página não encontrada · Page not found" descricao="Parece que houve um engano. Não existe nada aqui." semIndice>
   <meta http-equiv="refresh" content="3; url=/" slot="head" />
-  <h1 class="titulo-pagina">
-    <span class="lang" data-lang="pt">
-      Página não encontrada
-    </span>
-    <span class="lang" data-lang="en">
-      Page not found
-    </span>
-  </h1>
-  <p class="font-sans text-sm text-texto-claro">
-    <span class="lang" data-lang="pt">
-      Parece que houve um engano. Não existe nada aqui.
-    </span>
-    <span class="lang" data-lang="en">
-      Looks like there has been a mistake. Nothing exists here.
-    </span>
+  <h1 class="titulo-pagina">Página não encontrada</h1>
+  <p>
+    Parece que houve um engano. Não existe nada aqui. Você vai voltar para a <a href="/">página inicial</a> em 3 segundos.
   </p>
-  <p class="mt-8">
-    <span class="lang" data-lang="pt">
-      Você vai voltar para a página inicial em 3 segundos. Se não voltar, use <a href="/">este link</a>.
-    </span>
-    <span class="lang" data-lang="en">
-      You will be redirected to the main page within 3 seconds. If not redirected, please go back to the <a href="/">home page</a>.
-    </span>
+  <h2 lang="en" class="mt-10 mb-2 text-[1.75rem] leading-[1.2]">
+    Page not found
+  </h2>
+  <p lang="en">
+    Looks like there has been a mistake. Nothing exists here. You will be redirected to the <a href="/en/">home page</a> within 3 seconds.
   </p>
 </Base>

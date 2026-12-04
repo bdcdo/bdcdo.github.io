@@ -36,7 +36,7 @@ const BOTAO =
       <ol class="m-0 list-none p-0">
         {itens.map(async (p, i) => {
           const c = await capa(p.capa);
-          const idResumo = `resumo-${lingua}-${p.chave}`;
+          const idResumo = `resumo-${p.chave}`;
           return (
             <li class="mb-4 border-l-[3px] border-transparent pl-4 transition-colors duration-300 hover:border-tema">
               <div class="-mx-[15px] flex flex-wrap">
@@ -58,7 +58,7 @@ const BOTAO =
                     />
                   )}
                 </div>
-                <div id={lingua === "pt" ? p.chave : `${p.chave}-en`} class="w-full px-[15px] sm:w-2/3">
+                <div id={p.chave} class="w-full px-[15px] sm:w-2/3">
                   <div class="font-semibold">{p.titulo}</div>
                   <div>
                     {p.autores.map((a, k) => (
@@ -85,7 +85,11 @@ const BOTAO =
                       </button>
                     )}
                     {p.links.map((l) => (
-                      <a href={l.href} class={BOTAO} {...(l.href.includes("://") ? { rel: "external nofollow noopener", target: "_blank" } : {})}>
+                      <a
+                        href={l.href}
+                        class={BOTAO}
+                        {...(l.href.includes("://") ? { rel: "external nofollow noopener", target: "_blank" } : { "data-astro-prefetch": "false" })}
+                      >
                         {l.rotulo}
                       </a>
                     ))}

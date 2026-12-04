@@ -64,13 +64,6 @@ html.transicao-tema *::after {
   transition: all 750ms !important;
 }
 
-/* Textos em português e inglês convivem no HTML; o script do <head> escolhe pela língua do navegador.
-   Sem JavaScript, fica o português. */
-html:not([data-lang="en"]) .lang[data-lang="en"],
-html[data-lang="en"] .lang[data-lang="pt"] {
-  display: none;
-}
-
 @layer base {
   body {
     @apply bg-fundo text-texto font-serif;

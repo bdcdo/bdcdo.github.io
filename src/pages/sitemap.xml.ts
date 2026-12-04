@@ -9,6 +9,8 @@ export async function GET(context: APIContext) {
   const caminhos = [
     "/",
     "/publications/",
+    "/en/",
+    "/en/publications/",
     "/blog/",
     ...(await posts()).map(urlPost),
     ...[...(await postsPorTag()).values()].map(({ nome }) => urlTag(nome)),

@@ -47,7 +47,9 @@ Não há suíte de testes. O CI confere Prettier, `astro check`, build e links i
 
 ## Língua e tema
 
-- Páginas com tradução trazem os dois textos (`<span class="lang" data-lang="pt">` e `"en"`); um script no `<head>` escolhe pela língua do navegador. Sem JavaScript, aparece o português.
+- Português na raiz e inglês em `/en/`: hoje só a página inicial (`/en/`) e as publicações (`/en/publications/`) têm versão em inglês; blog e hobbies são só em português. Cada língua é uma página própria, montada pelo mesmo componente (`PaginaInicial.astro`, `PaginaPublicacoes.astro`) com a prop `lingua`. Textos fixos da interface ficam em `TEXTOS` e o menu em `MENU`, os dois em `src/lib/site.ts`.
+- Página com versão na outra língua passa `outraVersao` ao `Base.astro`, que gera os `<link rel="alternate" hreflang>` (com `x-default` no português) e o link EN/PT do menu. Não há redirecionamento pela língua do navegador, como o Google recomenda.
+- Navegação rápida: no Chrome e no Edge, um `<script type="speculationrules">` em `Base.astro` baixa o HTML das páginas do menu assim que a página carrega e pré-renderiza a página do link sob o mouse (nunca arquivos de `/assets/`). Nos outros navegadores, o `prefetch` do Astro baixa a página ao passar o mouse.
 - O botão de tema alterna entre sistema, claro e escuro e guarda a escolha em `localStorage.theme` (a mesma chave do al-folio). As cores são variáveis CSS no `global.css` e viram classes do Tailwind (`text-tema`, `bg-fundo`, `border-divisoria`...).
 
 ## Hospedagem

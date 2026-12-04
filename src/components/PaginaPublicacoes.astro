@@ -1,0 +1,57 @@
+---
+// Publicações (/publications/ em português, /en/publications/ em inglês): preprints e trabalhos
+// publicados, lidos dos .bib em src/data/bibliography/; cada língua tem seu par de arquivos.
+import Base from "../layouts/Base.astro";
+import ListaPublicacoes from "./ListaPublicacoes.astro";
+import type { Lingua } from "../lib/site";
+import preprintsPt from "../data/bibliography/preprints-pt.bib?raw";
+import refsPt from "../data/bibliography/refs-pt.bib?raw";
+import preprintsEn from "../data/bibliography/preprints-en.bib?raw";
+import refsEn from "../data/bibliography/refs-en.bib?raw";
+
+interface Props {
+  lingua: Lingua;
+}
+const { lingua } = Astro.props;
+const [preprints, refs] = lingua === "pt" ? [preprintsPt, refsPt] : [preprintsEn, refsEn];
+const textos = {
+  pt: {
+    titulo: "Publicações",
+    descricao:
+      "Artigos, preprints e relatórios de Bruno da Cunha de Oliveira sobre judicialização da saúde, NatJus, STF e pesquisa empírica em direito, com PDFs e resumos.",
+  },
+  en: {
+    titulo: "Publications",
+    descricao:
+      "Articles, preprints and reports by Bruno da Cunha de Oliveira on health litigation, NatJus, the Brazilian Supreme Court and empirical legal research, with PDFs and abstracts.",
+  },
+}[lingua];
+---
+
+<Base lingua={lingua} outraVersao={lingua === "pt" ? "/en/publications/" : "/publications/"} titulo={textos.titulo} descricao={textos.descricao}>
+  <h1 class="titulo-pagina">{textos.titulo}</h1>
+  <ListaPublicacoes bib={preprints} lingua={lingua} primeiraCapaJa />
+  <hr />
+  <ListaPublicacoes bib={refs} lingua={lingua} />
+</Base>
+
+<script>
+  // Botões ABS: abrem e fecham o resumo que está logo abaixo (aria-hidden controla a transição no CSS).
+  for (const botao of document.querySelectorAll<HTMLButtonElement>("button[data-resumo]")) {
+    botao.addEventListener("click", () => {
+      const aberto = botao.getAttribute("aria-expanded") !== "true";
+      botao.setAttribute("aria-expanded", String(aberto));
+      document.getElementById(botao.getAttribute("aria-controls")!)?.setAttribute("aria-hidden", String(!aberto));
+    });
+  }
+
+  // Capas ampliáveis com medium-zoom, baixado só no primeiro clique numa capa (nada de JavaScript a
+  // mais no carregamento). A cor do fundo vem do CSS (.medium-zoom-overlay em global.css).
+  let zoom: Promise<import("medium-zoom").Zoom> | undefined;
+  document.addEventListener("click", async (evento) => {
+    const capa = (evento.target as Element).closest<HTMLImageElement>("img[data-zoomable]");
+    if (!capa) return;
+    zoom ??= import("medium-zoom").then(({ default: mediumZoom }) => mediumZoom("[data-zoomable]"));
+    (await zoom).open({ target: capa });
+  });
+</script>
