@@ -24,9 +24,6 @@ async function capa(nome?: string) {
   const ampliada = await getImage({ src: mod.default, width: 1400, format: "webp" });
   return { imagem: mod.default, ampliada: ampliada.src };
 }
-
-const BOTAO =
-  "my-[6px] inline-block cursor-pointer rounded-[2px] border border-texto bg-transparent px-4 py-1 text-center text-[0.64rem] leading-[1.5] font-sans font-medium tracking-[0.04em] text-texto uppercase hover:border-tema hover:text-tema hover:no-underline";
 ---
 
 <div class="mt-8">
@@ -80,14 +77,14 @@ const BOTAO =
                   {p.infoHtml && <div class="[&_a]:underline [&_a]:underline-offset-[0.15em]" set:html={p.infoHtml} />}
                   <div class="flex flex-wrap gap-x-[10px]">
                     {p.resumo && (
-                      <button type="button" class={BOTAO} aria-expanded="false" aria-controls={idResumo} data-resumo>
+                      <button type="button" class="botao-publicacao" aria-expanded="false" aria-controls={idResumo} data-resumo>
                         Abs
                       </button>
                     )}
                     {p.links.map((l) => (
                       <a
                         href={l.href}
-                        class={BOTAO}
+                        class="botao-publicacao"
                         {...(l.href.includes("://") ? { rel: "external nofollow noopener", target: "_blank" } : { "data-astro-prefetch": "false" })}
                       >
                         {l.rotulo}
