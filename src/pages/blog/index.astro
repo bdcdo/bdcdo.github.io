@@ -1,0 +1,18 @@
+---
+// Lista de posts do blog, do mais recente para o mais antigo.
+import Base from "../../layouts/Base.astro";
+import CabecalhoSecao from "../../components/CabecalhoSecao.astro";
+import ItemPost from "../../components/ItemPost.astro";
+import { posts } from "../../lib/conteudo";
+
+const lista = await posts();
+---
+
+<Base titulo="Blog" descricao="Textos de Bruno da Cunha de Oliveira sobre pesquisa empírica em direito, programação e inteligência artificial.">
+  <CabecalhoSecao titulo="Blog" />
+  <ul class="mb-10 list-none p-0">
+    {lista.map((post) => (
+      <ItemPost post={post} />
+    ))}
+  </ul>
+</Base>

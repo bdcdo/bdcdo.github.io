@@ -1,0 +1,56 @@
+---
+// Página de um post: título, data, tags e o texto (Markdown ou MDX, com componentes interativos).
+import { getImage } from "astro:assets";
+import { render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import Icone from "../../components/Icone.astro";
+import { dataPorExtenso, posts, slugTag } from "../../lib/conteudo";
+
+export async function getStaticPaths() {
+  return (await posts()).map((post) => ({ params: { id: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { titulo, subtitulo, data, atualizado, tags, capa, publicadoOriginalmente } = post.data;
+const { Content } = await render(post);
+const imagemOg = capa ? (await getImage({ src: capa, width: 1200, format: "jpg" })).src : undefined;
+---
+
+<Base titulo={titulo} descricao={subtitulo ?? titulo} imagem={imagemOg} tipoOg="article">
+  <article>
+    <header class="mb-4">
+      <h1 class="mb-2 text-[2.5rem] leading-[1.2] font-light">{titulo}</h1>
+      {subtitulo && <p class="mb-2 text-[1.25rem] text-texto-claro">{subtitulo}</p>}
+      <p class="text-sm leading-[1.5] text-texto-claro">
+        Publicado em {dataPorExtenso(data)}
+        {atualizado && (
+          <>
+            <span class="mx-2">&middot;</span> atualizado em {dataPorExtenso(atualizado)}
+          </>
+        )}
+      </p>
+      <p class="pt-1 text-sm leading-[1.5] text-texto-claro">
+        <Icone nome="calendar" class="text-[0.875em]" /> {data.getUTCFullYear()}
+        {tags.map((t) => (
+          <>
+            <span class="mx-2">&middot;</span>
+            <a href={`/blog/tag/${slugTag(t)}/`} class="text-texto-claro hover:text-tema">
+              <Icone nome="hashtag" class="text-[0.875em]" /> {t}
+            </a>
+          </>
+        ))}
+      </p>
+    </header>
+    <div class="prosa">
+      {publicadoOriginalmente && (
+        <p>
+          <em>
+            Publicado originalmente no{" "}
+            {publicadoOriginalmente.url ? <a href={publicadoOriginalmente.url}>{publicadoOriginalmente.veiculo}</a> : publicadoOriginalmente.veiculo}.
+          </em>
+        </p>
+      )}
+      <Content />
+    </div>
+  </article>
+</Base>

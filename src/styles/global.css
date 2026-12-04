@@ -1,0 +1,223 @@
+@import "tailwindcss";
+@import "./roboto.css";
+
+/* Tema escuro escolhido pelo botão (html[data-theme="dark"]), não só pela preferência do sistema. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Cores do tema al-folio que o site usava; os nomes viram classes (bg-fundo, text-tema...). */
+@theme inline {
+  --font-sans: Roboto, sans-serif;
+  --font-mono: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --color-fundo: var(--fundo);
+  --color-texto: var(--texto);
+  --color-texto-claro: var(--texto-claro);
+  --color-tema: var(--tema);
+  --color-divisoria: var(--divisoria);
+  --color-cartao: var(--cartao);
+  --color-codigo: var(--codigo);
+  --container-site: 1080px;
+}
+
+:root {
+  --fundo: #f5f5f4;
+  --texto: #1c1917;
+  --texto-claro: #6b7280;
+  --tema: #0f766e;
+  --divisoria: rgba(0, 0, 0, 0.1);
+  --cartao: #f5f5f4;
+  --codigo: rgba(15, 118, 110, 0.06);
+  --topo-fundo: rgba(28, 25, 23, 0.4);
+  --topo-texto: #f5f5f4;
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  --fundo: #0d1117;
+  --texto: #d8dadf;
+  --texto-claro: #6b7280;
+  --tema: #4a9a8e;
+  --divisoria: #2d333b;
+  --cartao: #161b22;
+  --codigo: #1a2332;
+  --topo-fundo: rgba(245, 245, 244, 0.5);
+  --topo-texto: #1c1917;
+  color-scheme: dark;
+}
+
+/* Troca de tema com transição suave, como no al-folio (classe posta por 750 ms). */
+html.transicao-tema,
+html.transicao-tema *,
+html.transicao-tema *::before,
+html.transicao-tema *::after {
+  transition: all 750ms !important;
+  transition-delay: 0 !important;
+}
+
+/* Textos em português e inglês convivem no HTML; o script do <head> escolhe pela língua do navegador.
+   Sem JavaScript, fica o português. */
+html:not([data-lang="en"]) .lang[data-lang="en"],
+html[data-lang="en"] .lang[data-lang="pt"] {
+  display: none;
+}
+
+@layer base {
+  html {
+    font-size: 16px;
+  }
+
+  body {
+    @apply bg-fundo text-texto font-sans text-base leading-6 font-light;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  a {
+    @apply text-tema hover:underline;
+  }
+
+  strong,
+  b {
+    font-weight: 500;
+  }
+
+  hr {
+    @apply border-divisoria my-4 border-t;
+  }
+}
+
+/* Texto corrido de páginas e posts: as mesmas medidas que o al-folio aplicava a <article>. */
+@layer components {
+  .prosa {
+    & p,
+    & ul,
+    & ol,
+    & dl,
+    & table,
+    & pre,
+    & figure {
+      margin-bottom: 1rem;
+    }
+    & h1,
+    & h2,
+    & h3,
+    & h4,
+    & h5,
+    & h6 {
+      font-weight: 300;
+      line-height: 1.2;
+      margin-bottom: 0.5rem;
+    }
+    & h1 {
+      font-size: 2.5rem;
+    }
+    & h2 {
+      font-size: 2rem;
+    }
+    & h3 {
+      font-size: 1.75rem;
+    }
+    & h4 {
+      font-size: 1.5rem;
+    }
+    & h5 {
+      font-size: 1.25rem;
+    }
+    & h6 {
+      font-size: 1rem;
+    }
+    & :is(h2, h3, h4, h5, h6):not(:first-child) {
+      margin-top: 2rem;
+    }
+    & ul,
+    & ol {
+      padding-left: 40px;
+    }
+    & ul {
+      list-style: disc;
+    }
+    & ol {
+      list-style: decimal;
+    }
+    & li > p {
+      margin-bottom: 0.25rem;
+    }
+    /* Links no meio do texto ficam sublinhados: no tema escuro nenhuma cor separa o link do texto
+       com 3:1 sem perder 4,5:1 sobre o fundo, então a cor sozinha não basta (WCAG 1.4.1). */
+    & a:not(.btn) {
+      text-decoration: underline;
+      text-underline-offset: 0.15em;
+    }
+    & blockquote {
+      @apply border-tema bg-fundo my-[1.5em] border-l-[5px] p-[1em] text-[1.2rem] leading-[1.5];
+      & p:last-child {
+        margin-bottom: 0;
+      }
+    }
+    & code {
+      @apply bg-codigo text-tema rounded-[3px] px-[3px] py-[3px] font-mono text-[87.5%];
+    }
+    & pre {
+      @apply bg-codigo text-tema overflow-x-auto rounded-md px-3 py-1.5 font-mono text-[14px] leading-[1.5];
+      & code {
+        @apply bg-transparent p-0 text-inherit;
+        font-size: inherit;
+      }
+    }
+    & img {
+      max-width: 100%;
+      height: auto;
+    }
+    & figure img {
+      @apply rounded shadow-[0_2px_5px_0_rgba(0,0,0,0.16),0_2px_10px_0_rgba(0,0,0,0.12)];
+    }
+    & figcaption {
+      @apply text-texto-claro mt-3 text-center text-sm;
+    }
+    & table {
+      @apply w-full border-collapse;
+      & th,
+      & td {
+        @apply border-divisoria border-b px-3 py-2 text-left;
+      }
+      & th {
+        font-weight: 500;
+      }
+    }
+    & hr {
+      margin: 2rem 0;
+    }
+    & .footnotes {
+      @apply border-divisoria mt-8 border-t pt-4 text-sm;
+    }
+  }
+}
+
+/* Sombra "z-depth-1" do Material Design Bootstrap, usada nas fotos e capas. */
+@utility sombra-1 {
+  box-shadow:
+    0 2px 5px 0 rgba(0, 0, 0, 0.16),
+    0 2px 10px 0 rgba(0, 0, 0, 0.12);
+}
+
+/* Barra de progresso da leitura, logo abaixo da barra de navegação. */
+progress.progresso {
+  appearance: none;
+  border: none;
+  background-color: transparent;
+  color: var(--tema);
+  &::-webkit-progress-bar {
+    background-color: transparent;
+  }
+  &::-webkit-progress-value {
+    background-color: var(--tema);
+  }
+  &::-moz-progress-bar {
+    background-color: var(--tema);
+  }
+}
+
+/* A capa ampliada (medium-zoom) fica por cima da barra de navegação fixa. */
+.medium-zoom-overlay,
+.medium-zoom-image--opened {
+  z-index: 30;
+}

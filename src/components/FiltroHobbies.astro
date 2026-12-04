@@ -1,0 +1,27 @@
+---
+// Links "Tudo · Livros · Filmes" no alto das páginas de hobbies.
+import { TIPOS_RESENHA } from "../lib/conteudo";
+interface Props {
+  atual: "tudo" | keyof typeof TIPOS_RESENHA;
+}
+const { atual } = Astro.props;
+const itens = [
+  { chave: "tudo", rotulo: "Tudo", href: "/hobbies/" },
+  ...Object.entries(TIPOS_RESENHA).map(([chave, t]) => ({ chave, rotulo: t.plural, href: `/hobbies/${t.rota}/` })),
+];
+---
+
+<p class="text-[1.25rem]">
+  {itens.map((i, k) => (
+    <>
+      {k > 0 && <span class="text-texto-claro"> · </span>}
+      {i.chave === atual ? (
+        <strong class="font-normal" aria-current="page">
+          {i.rotulo}
+        </strong>
+      ) : (
+        <a href={i.href}>{i.rotulo}</a>
+      )}
+    </>
+  ))}
+</p>

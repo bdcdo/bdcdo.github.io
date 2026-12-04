@@ -1,0 +1,56 @@
+---
+// Lista de resenhas no desenho da página de publicações: capa à esquerda e, ao lado, título, autoria, nota e data.
+import { Picture } from "astro:assets";
+import Estrelas from "./Estrelas.astro";
+import { TIPOS_RESENHA, dataPorExtenso, type Resenha } from "../lib/conteudo";
+
+interface Props {
+  lista: Resenha[];
+}
+const { lista } = Astro.props;
+---
+
+{lista.length === 0 ? (
+  <p class="py-8 text-texto-claro">Nenhuma resenha publicada ainda.</p>
+) : (
+  <ol class="m-0 mt-8 list-none p-0">
+    {lista.map((r) => {
+      const t = TIPOS_RESENHA[r.data.tipo];
+      return (
+        <li class="mb-4 border-l-[3px] border-transparent pl-4 transition-colors duration-300 hover:border-tema">
+          <div class="-mx-[15px] flex flex-wrap">
+            <div class="mb-2 w-1/3 px-[15px] sm:w-1/6">
+              {r.data.capa && (
+                <a href={`/hobbies/${t.rota}/${r.id}/`}>
+                  <Picture
+                    src={r.data.capa}
+                    formats={["avif", "webp"]}
+                    widths={[200, 400]}
+                    width={400}
+                    sizes="200px"
+                    alt={`Capa de ${r.data.titulo}`}
+                    class="sombra-1 h-auto w-full rounded"
+                  />
+                </a>
+              )}
+            </div>
+            <div class="w-2/3 px-[15px] sm:w-2/3">
+              <div class="font-normal">
+                <a href={`/hobbies/${t.rota}/${r.id}/`} class="text-texto hover:text-tema">
+                  {r.data.titulo}
+                </a>
+              </div>
+              <div>
+                {t.singular} ({r.data.ano}), {t.autoria} {r.data.autoria}
+              </div>
+              <div>
+                <Estrelas nota={r.data.nota} />
+              </div>
+              <div class="text-sm text-texto-claro">{dataPorExtenso(r.data.data)}</div>
+            </div>
+          </div>
+        </li>
+      );
+    })}
+  </ol>
+)}

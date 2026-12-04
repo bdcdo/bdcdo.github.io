@@ -1,127 +1,64 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Orientações para agentes (Claude Code e outros) que trabalham neste repositório.
 
-## Repository Overview
+## O que é
 
-This repository contains a personal academic website built with Jekyll using the al-folio theme. The site is hosted on GitHub Pages and contains pages for showcasing publications, research projects, teaching experience, CV, and blog posts.
+Site pessoal e acadêmico de Bruno da Cunha de Oliveira (brunodcdo.com.br), feito em [Astro](https://docs.astro.build) com componentes [Preact](https://preactjs.com) e [Tailwind CSS](https://tailwindcss.com) v4. Até dezembro de 2026 era um site Jekyll com o tema al-folio; o visual atual copia aquele tema e vai ser refinado aos poucos.
 
-## Setup
-
-```bash
-npm ci                    # Prettier 3.1.1 + @shopify/prettier-plugin-liquid, pinned in package.json
-uvx pre-commit install    # hooks from .pre-commit-config.yaml (needs uv; `pip install pre-commit` also works)
-bundle install            # Ruby 3.2 (CI uses the latest 3.2.x) for the Jekyll build
-```
-
-`uv` is also needed for `bin/subconjunto-icones.py`, which declares its dependency (fonttools) inline; `bin/baixa-roboto.py` only needs the Python standard library.
-
-## Checks
-
-There is no test suite. The checks are the ones CI runs:
+## Comandos
 
 ```bash
-npx prettier . --check                     # lint (workflow prettier.yml); fix with `npx prettier . --write`
-uv run bin/subconjunto-icones.py --check   # icon font subsets up to date (workflow icones.yml)
-JEKYLL_ENV=production bundle exec jekyll build   # build (workflow deploy.yml builds on every PR that touches the site)
+npm ci                   # dependências (Node 22.23.4 ou mais novo; o CI usa o 24)
+npm run dev              # servidor local em http://localhost:4321, recarrega a cada mudança
+npm run build            # gera o site estático em dist/
+npx astro check          # checagem de tipos (.astro, .ts, .tsx); o CI roda antes do build
+npx prettier . --check   # formatação (workflow prettier.yml); corrige com --write
+npm run preview          # serve dist/ com o wrangler, como na Cloudflare
 ```
 
-The pre-commit hook runs the first two in about 15 s, plus the hygiene hooks (trailing whitespace, end of file, YAML, large files) on the staged files. To run the lint hooks over the whole repo use `uvx pre-commit run prettier --all-files` and `uvx pre-commit run subconjunto-icones --all-files`. Do not run `pre-commit run --all-files` with every hook: the hygiene hooks rewrite vendored minified files (`assets/js/*.min.js`, `assets/css/bootstrap.min.css`, source maps) and a few others that are committed as they are.
+Não há suíte de testes. O CI confere Prettier, `astro check`, build e links internos do `dist/` (lychee). O pre-commit (`uvx pre-commit install`) roda o Prettier e os checks de higiene nos arquivos preparados.
 
-## Development Commands
+## Onde fica cada coisa
 
-### Local Development
+| Caminho                  | Conteúdo                                                                                                                      |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| `src/pages/`             | Rotas: `index.astro`, `publications.astro`, `blog/`, `hobbies/`, `404.astro`, `feed.xml.ts` (RSS) e `sitemap.xml.ts`          |
+| `src/layouts/Base.astro` | Moldura de toda página: `<head>`, Open Graph, script de tema e língua, navegação, barra de progresso, botão de voltar ao topo |
+| `src/components/`        | Componentes `.astro` (só HTML) e `.tsx` (Preact; viram JavaScript no navegador só quando usados com `client:*`)               |
+| `src/content/blog/`      | Posts: uma pasta por post, com `index.md` ou `index.mdx` e as imagens ao lado                                                 |
+| `src/content/resenhas/`  | Resenhas de livros e filmes (aba Hobbies); `_modelo.md` mostra os campos                                                      |
+| `src/content.config.ts`  | Campos de cada coleção (o build falha se faltar um obrigatório)                                                               |
+| `src/data/bibliography/` | `.bib` das publicações, em PT e EN (`preprints-*.bib` e `refs-*.bib`)                                                         |
+| `src/lib/bibtex.ts`      | Leitura dos `.bib` e montagem das entradas (reproduz o jekyll-scholar do site antigo)                                         |
+| `src/lib/site.ts`        | Nome, descrição, redes sociais e itens do menu                                                                                |
+| `src/textos/`            | Apresentação da página inicial (`sobre-pt.md`, `sobre-en.md`)                                                                 |
+| `src/assets/`            | Imagens otimizadas no build (foto, capas das publicações)                                                                     |
+| `public/`                | Arquivos servidos como estão: PDFs em `assets/pdf/`, fontes Roboto, `robots.txt`, `CNAME`, `.nojekyll`                        |
+| `src/styles/global.css`  | Tailwind, cores do tema (claro e escuro) e estilo do texto corrido (`.prosa`)                                                 |
 
-To run the site locally:
+## Tarefas comuns
 
-```bash
-# Using Jekyll directly
-bundle exec jekyll serve --livereload
+- **Post novo:** criar `src/content/blog/<endereco>/index.md` com `titulo`, `data` e, se quiser, `subtitulo` e `tags`. O nome da pasta vira o endereço (`/blog/<endereco>/`). `rascunho: true` deixa o post fora do site.
+- **Post com animação ou componente interativo:** usar `index.mdx`, escrever o componente em Preact em `src/components/` e importá-lo no post (`import Simulacao from "../../../components/Simulacao";` e `<Simulacao client:visible />`). Sem `client:*`, o componente vira HTML estático, sem JavaScript.
+- **Resenha:** copiar `src/content/resenhas/_modelo.md` para um arquivo sem `_` no nome. A aba Hobbies só entra no menu depois da primeira resenha publicada. Enquanto a pasta estiver vazia, o build avisa que a coleção `resenhas` está vazia; é esperado.
+- **Publicação:** acrescentar a entrada no `.bib` das duas línguas; capa em `src/assets/publication_preview/` (campo `preview`) e PDF em `public/assets/pdf/` (campo `pdf`). Campos que viram botões: `abstract`, `doi`, `html`, `pdf`, `code`, `supp`, `video`, `blog`, `poster`, `slides`, `website`. `note` e `additional_info` (aceita links em Markdown) aparecem embaixo da data. Um campo `type` (ex.: `preprint`) esconde o nome da revista, como no site antigo.
+- **Texto da página inicial:** editar `src/textos/sobre-pt.md` e `sobre-en.md`.
 
-# Using Docker (recommended)
-docker-compose up
-```
+## Língua e tema
 
-The site will be available at `localhost:8080` (Docker) or `localhost:4000` (Jekyll direct).
+- Páginas com tradução trazem os dois textos (`<span class="lang" data-lang="pt">` e `"en"`); um script no `<head>` escolhe pela língua do navegador. Sem JavaScript, aparece o português.
+- O botão de tema alterna entre sistema, claro e escuro e guarda a escolha em `localStorage.theme` (a mesma chave do al-folio). As cores são variáveis CSS no `global.css` e viram classes do Tailwind (`text-tema`, `bg-fundo`, `border-divisoria`...).
 
-### Build the Site
+## Hospedagem
 
-```bash
-# Using Jekyll directly
-JEKYLL_ENV=production bundle exec jekyll build
+- `deploy.yml` faz o build em todo PR. No push na `master`, publica o `dist/` na branch `gh-pages` (GitHub Pages, que responde pelo domínio até a migração do DNS) e, se os segredos `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` existirem, no Worker `brunodcdo-site` da Cloudflare (`wrangler.jsonc`).
+- `public/.nojekyll` impede o GitHub Pages de rodar o Jekyll, que esconderia a pasta `_astro/`. `public/CNAME` mantém o domínio no GitHub Pages. Os dois saem quando o GitHub Pages for desligado.
+- Endereços do site antigo que deixaram de existir são redirecionados em `astro.config.mjs` (`redirects`).
 
-# Using Docker
-docker-compose run jekyll jekyll build
-```
+## Convenções
 
-### Style Formatting
-
-```bash
-# Format every file Prettier handles (Liquid, HTML, Markdown, YAML, JS, SCSS); .prettierignore lists the exceptions
-npx prettier . --write
-```
-
-## Technical Architecture
-
-The site is built with Jekyll, a static site generator. Key components:
-
-1. **Configuration**: `_config.yml` contains all site configuration, including social media profiles, layout settings, and plugin configurations.
-
-2. **Content Structure**:
-
-   - `_pages/`: Main pages (about, cv, projects, publications, teaching, blog, news, 404)
-   - `_posts/`: Blog posts
-   - `_projects/` and `_news/`: collections declared in `_config.yml`; the folders do not exist yet and are created with the first item
-   - `_bibliography/`: Bibliography files for publications (`refs-pt.bib`, `refs-en.bib`, `preprints-pt.bib`, `preprints-en.bib`; `_pages/publications.md` renders each one)
-   - `_data/`: Structured data files (coauthors.yml, cv.yml, venues.yml)
-
-3. **Theme Structure**:
-
-   - `_layouts/`: Page layout templates
-   - `_includes/`: Reusable components
-   - `_sass/`: SCSS styling files
-   - `_plugins/`: Ruby Liquid filters and generators (e.g. `cache-bust.rb`, `image-dimensions.rb`)
-   - `assets/`: Static assets (images, CSS, JavaScript, PDFs, fonts)
-   - `_fonts-completas/`: full icon fonts (Font Awesome, Academicons, Tabler); only the subsets in `assets/` are served
-
-4. **Scripts** (`bin/`):
-
-   - `subconjunto-icones.py`: regenerates the icon font subsets in `assets/` from `_fonts-completas/`. Run `uv run bin/subconjunto-icones.py` and commit the result whenever a template starts using an icon class (`fa-*`, `ai-*`, `ti-*`) that no file cited before; CI fails otherwise.
-   - `baixa-roboto.py`: downloads Roboto into `assets/fonts/roboto/` and writes `assets/css/roboto.css` (generated, do not edit by hand).
-
-5. **Deployment**:
-   - `.github/workflows/deploy.yml` builds the site and, on push to `master`, publishes `_site` to the `gh-pages` branch (GitHub Pages, custom domain in `CNAME`)
-   - The workflow only runs for the paths listed in its `paths` filter; a new top-level folder that changes the generated HTML needs an entry there
-   - Docker is configured for consistent local development
-
-## Conventions
-
-- Default branch `master`; work goes through PRs from a topic branch (Portuguese, kebab-case, e.g. `cache-bust-main-css`).
-- Commit messages and PR titles in Portuguese, describing the change in a full sentence (e.g. "Cache do main.css: o filtro bust_css_cache passa a ler \_sass/ ..."). Code comments and new scripts are also in Portuguese.
-- Every file Prettier handles must pass `npx prettier . --check` (printWidth 150, Liquid plugin).
-- GitHub Actions are pinned by full commit SHA with the version in a comment; Dependabot proposes updates monthly with a 7-day cooldown.
-- Generated files (icon subsets, `assets/css/roboto.css`) are produced by the scripts in `bin/`, not edited by hand.
-
-## Common Tasks
-
-### Adding a New Publication
-
-1. Add the publication to the appropriate `.bib` file in `_bibliography/` (Portuguese and English versions are separate files)
-2. Add any preview images to `assets/img/publication_preview/`
-3. Add related PDFs to `assets/pdf/`
-
-### Adding a New Project
-
-Create a new Markdown file in `_projects/` with the appropriate front matter.
-
-### Adding News Items
-
-Create a new Markdown file in `_news/` with the appropriate front matter.
-
-### Updating CV Information
-
-Edit the YAML files in `_data/` directory to update CV information, coauthors, etc.
-
-### Changing Site Configuration
-
-Edit `_config.yml` to modify site settings, social media links, and plugin configurations.
+- Branch padrão `master`; trabalho em PR a partir de uma branch de tópico (português, kebab-case).
+- Commits, títulos de PR, comentários de código e textos do site em português.
+- Ações do GitHub fixadas pelo SHA completo, com a versão em comentário; o Dependabot propõe atualizações por mês, com 7 dias de espera.
+- `src/lib/icones.ts` saiu das fontes de ícone que o al-folio usava (Font Awesome, Academicons, Tabler). Para um ícone novo, acrescentar o caminho SVG à mão, respeitando a licença do pacote de origem.

@@ -1,0 +1,86 @@
+---
+// Moldura de todas as páginas: <head> com metadados e Open Graph, barra de navegação fixa,
+// barra de progresso da rolagem, conteúdo centralizado (1080 px) e botão de voltar ao topo.
+import "../styles/global.css";
+import { getCollection } from "astro:content";
+import Navegacao from "../components/Navegacao";
+import ProgressoLeitura from "../components/ProgressoLeitura";
+import VoltarAoTopo from "../components/VoltarAoTopo";
+import { MENU, SITE } from "../lib/site";
+
+interface Props {
+  titulo?: string;
+  descricao?: string;
+  imagem?: string;
+  tipoOg?: "website" | "article";
+  jsonLd?: object;
+  semIndice?: boolean;
+}
+
+const { titulo, descricao = SITE.descricao, imagem = SITE.ogImagem, tipoOg = "website", jsonLd, semIndice = false } = Astro.props;
+const tituloCompleto = titulo ? `${titulo} | ${SITE.nome}` : `${SITE.nome} | ${SITE.chamada}`;
+const canonico = new URL(Astro.url.pathname, SITE.url).href;
+const imagemAbs = new URL(imagem, SITE.url).href;
+const atual = Astro.url.pathname;
+
+// "Hobbies" só entra no menu depois da primeira resenha publicada.
+const temResenhas = (await getCollection("resenhas", ({ data }) => !data.rascunho)).length > 0;
+const menu = MENU.filter((item) => item.href !== "/hobbies/" || temResenhas);
+const favicon = `data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>${SITE.favicon}</text></svg>`;
+---
+
+<!doctype html>
+<html lang="pt">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tituloCompleto}</title>
+    <meta name="author" content={SITE.nome} />
+    <meta name="description" content={descricao} />
+    {semIndice && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonico} />
+    <link rel="icon" href={favicon} />
+    <link rel="alternate" type="application/rss+xml" title={`Blog | ${SITE.nome}`} href="/feed.xml" />
+    <link rel="preload" href="/assets/fonts/roboto/roboto-latin.woff2" as="font" type="font/woff2" crossorigin />
+
+    <meta property="og:site_name" content={SITE.nome} />
+    <meta property="og:type" content={tipoOg} />
+    <meta property="og:title" content={tituloCompleto} />
+    <meta property="og:url" content={canonico} />
+    <meta property="og:description" content={descricao} />
+    <meta property="og:image" content={imagemAbs} />
+    <meta property="og:locale" content={SITE.ogLocale} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={tituloCompleto} />
+    <meta name="twitter:description" content={descricao} />
+    <meta name="twitter:image" content={imagemAbs} />
+    <slot name="head" />
+    {jsonLd && <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />}
+
+    <!-- Antes da primeira pintura: tema guardado (ou o do sistema) e língua do navegador. -->
+    <script is:inline>
+      (function () {
+        var h = document.documentElement;
+        var ajuste = localStorage.getItem("theme") || "system";
+        var escuro = ajuste === "dark" || (ajuste === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+        h.dataset.themeSetting = ajuste;
+        h.dataset.theme = escuro ? "dark" : "light";
+        var lingua = (navigator.language || "").slice(0, 2) === "pt" ? "pt" : "en";
+        h.lang = lingua;
+        h.dataset.lang = lingua;
+      })();
+    </script>
+  </head>
+  <body class="pt-[57px]">
+    <header>
+      <nav class="fixed inset-x-0 top-0 z-20 border-b border-divisoria bg-fundo px-4 py-2 opacity-95" aria-label="Principal">
+        <Navegacao client:load itens={menu} atual={atual} nome={SITE.nome} mostraNome={atual !== "/"} />
+      </nav>
+      <ProgressoLeitura client:idle />
+    </header>
+    <main class="mx-auto mt-12 mb-12 max-w-site px-[15px]">
+      <slot />
+    </main>
+    <VoltarAoTopo client:idle />
+  </body>
+</html>

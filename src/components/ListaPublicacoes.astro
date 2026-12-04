@@ -1,0 +1,86 @@
+---
+// Lista de um arquivo .bib agrupada por ano, no desenho do al-folio: ano à direita sobre uma linha,
+// capa à esquerda (clicável para ampliar) e, ao lado, título, autores, veículo, data, notas e botões.
+import { Picture, getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import BotoesPublicacao from "./BotoesPublicacao";
+import { publicacoesPorAno, type Lingua } from "../lib/bibtex";
+
+interface Props {
+  bib: string;
+  lingua: Lingua;
+}
+
+const { bib, lingua } = Astro.props;
+const grupos = publicacoesPorAno(bib, lingua);
+const capas = import.meta.glob<{ default: ImageMetadata }>("../assets/publication_preview/*.{jpg,jpeg,png}", { eager: true });
+
+async function capa(nome?: string) {
+  if (!nome) return undefined;
+  const mod = capas[`../assets/publication_preview/${nome}`];
+  if (!mod) throw new Error(`Capa não encontrada em src/assets/publication_preview/: ${nome}`);
+  const ampliada = await getImage({ src: mod.default, width: 1400, format: "webp" });
+  return { imagem: mod.default, ampliada: ampliada.src };
+}
+---
+
+<div class="mt-8">
+  {grupos.map(async ({ ano, itens }, g) => (
+    <>
+      <h2 class="mt-8 mb-4 border-t border-divisoria pt-4 text-right text-[2rem] leading-[1.2] font-light text-texto-claro">{ano}</h2>
+      <ol class="m-0 list-none p-0">
+        {itens.map(async (p, i) => {
+          const c = await capa(p.capa);
+          return (
+            <li class="mb-4 border-l-[3px] border-transparent pl-4 transition-colors duration-300 hover:border-tema">
+              <div class="-mx-[15px] flex flex-wrap">
+                <div class="mb-2 w-full px-[15px] sm:w-1/6">
+                  {c && (
+                    <Picture
+                      src={c.imagem}
+                      formats={["avif", "webp"]}
+                      widths={[200, 400]}
+                      width={400}
+                      sizes="200px"
+                      alt={p.titulo}
+                      data-zoomable
+                      data-zoom-src={c.ampliada}
+                      class="sombra-1 h-auto w-full cursor-zoom-in rounded"
+                      loading={g === 0 && i === 0 ? "eager" : "lazy"}
+                    />
+                  )}
+                </div>
+                <div id={lingua === "pt" ? p.chave : `${p.chave}-en`} class="w-full px-[15px] sm:w-2/3">
+                  <div class="font-normal">{p.titulo}</div>
+                  <div>
+                    {p.autores.map((a, k) => (
+                      <>
+                        {k > 0 && ", "}
+                        {k > 0 && k === p.autores.length - 1 && (lingua === "pt" ? "e " : "and ")}
+                        {a.proprio ? <em class="border-b border-current not-italic">{a.nome}</em> : a.nome}
+                      </>
+                    ))}
+                  </div>
+                  {(p.veiculo || p.data) && (
+                    <div>
+                      {p.veiculo && <em>{p.veiculo}</em>}
+                      {p.veiculo && p.data && ", "}
+                      {p.data}
+                    </div>
+                  )}
+                  {p.nota && <div>{p.nota}</div>}
+                  {p.infoHtml && <div class="[&_a]:underline [&_a]:underline-offset-[0.15em]" set:html={p.infoHtml} />}
+                  {p.resumo ? (
+                    <BotoesPublicacao client:visible chave={`${lingua}-${p.chave}`} links={p.links} resumo={p.resumo} />
+                  ) : (
+                    <BotoesPublicacao chave={`${lingua}-${p.chave}`} links={p.links} />
+                  )}
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </>
+  ))}
+</div>

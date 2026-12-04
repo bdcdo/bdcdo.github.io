@@ -1,0 +1,42 @@
+---
+// Publicações: preprints e trabalhos publicados, lidos dos .bib em src/data/bibliography/.
+// Cada língua tem seu par de arquivos (resumos e notas diferem); o script do <head> mostra um deles.
+import Base from "../layouts/Base.astro";
+import ListaPublicacoes from "../components/ListaPublicacoes.astro";
+import preprintsPt from "../data/bibliography/preprints-pt.bib?raw";
+import refsPt from "../data/bibliography/refs-pt.bib?raw";
+import preprintsEn from "../data/bibliography/preprints-en.bib?raw";
+import refsEn from "../data/bibliography/refs-en.bib?raw";
+---
+
+<Base
+  titulo="Publicações"
+  descricao="Artigos, preprints e relatórios de Bruno da Cunha de Oliveira sobre judicialização da saúde, NatJus, STF e pesquisa empírica em direito, com PDFs e resumos."
+>
+  <h1 class="mb-2 text-[2.5rem] leading-[1.2] font-light">
+    <span class="lang" data-lang="pt">
+      Publicações
+    </span>
+    <span class="lang" data-lang="en">
+      Publications
+    </span>
+  </h1>
+  <div class="lang" data-lang="pt">
+    <ListaPublicacoes bib={preprintsPt} lingua="pt" />
+    <hr />
+    <ListaPublicacoes bib={refsPt} lingua="pt" />
+  </div>
+  <div class="lang" data-lang="en">
+    <ListaPublicacoes bib={preprintsEn} lingua="en" />
+    <hr />
+    <ListaPublicacoes bib={refsEn} lingua="en" />
+  </div>
+</Base>
+
+<script>
+  // Capas ampliáveis com medium-zoom, com o fundo do tema atual quase opaco (como no al-folio).
+  import mediumZoom from "medium-zoom";
+  const fundo = () => getComputedStyle(document.documentElement).getPropertyValue("--fundo").trim() + "ee";
+  const zoom = mediumZoom("[data-zoomable]", { background: fundo() });
+  document.addEventListener("tema-alterado", () => zoom.update({ background: fundo() }));
+</script>
