@@ -2,7 +2,6 @@
 titulo: "Primeira IA capaz de ser aprovada no Enam é lançada no Brasil"
 data: 2024-08-08
 tags: ["inteligência artificial", "direito"]
-capa: ./imagem-1.png
 publicadoOriginalmente:
   veiculo: "Consultor Jurídico"
   url: https://www.conjur.com.br/2024-ago-08/primeira-ia-capaz-de-ser-aprovada-no-enam-e-lancada-no-brasil/
@@ -17,7 +16,16 @@ Eu já havia testado outros modelos de linguagem nessa prova e alguns chegavam p
 
 Além do Claude 3.5 Sonnet, testei outros 29 modelos de linguagem diferentes:[^2] 13 não são capazes de acertar metade de nenhuma das duas provas[^3]; nove acertam metade da primeira prova, mas não da segunda.[^4] Na tabela abaixo, listo, em ordem de acertos, os oito modelos capazes de acertar metade de ambas as provas.[^5]
 
-![Tabela com os oito modelos que acertaram metade das duas provas do Enam: Claude 3.5 Sonnet (59 e 56 acertos, 71,9%), GPT 4o (55 e 54, 68,1%), Claude 3 Opus (53 e 53, 66,3%), Sabiá 3 (51 e 54, 65,6%), Llama 3.1 405b (52 e 46, 61,3%), Gemini 1.5 Pro (48 e 42, 56,2%), Qwen 2 72b (47 e 43, 56,2%) e Llama 3.1 70b (45 e 43, 55,0%), com desenvolvedora e data de lançamento](./imagem-1.png)
+| Modelo            | Desenvolvedora             | Data de lançamento | Nota na 1ª prova | Nota na reaplicação | % de acertos |
+| :---------------- | :------------------------- | -----------------: | ---------------: | ------------------: | -----------: |
+| Claude 3.5 Sonnet | Anthropic (Estados Unidos) |         20/06/2024 |               59 |                  56 |         71,9 |
+| GPT 4o            | OpenAI (Estados Unidos)    |         13/05/2024 |               55 |                  54 |         68,1 |
+| Claude 3 Opus     | Anthropic (Estados Unidos) |         04/03/2024 |               53 |                  53 |         66,3 |
+| Sabiá 3           | Maritaca AI (Brasil)       |         05/07/2024 |               51 |                  54 |         65,6 |
+| Llama 3.1 405b    | Meta (Estados Unidos)      |         23/07/2024 |               52 |                  46 |         61,3 |
+| Gemini 1.5 Pro    | Google (Estados Unidos)    |         24/05/2024 |               48 |                  42 |         56,2 |
+| Qwen 2 72b        | Alibaba (China)            |         06/06/2024 |               47 |                  43 |         56,2 |
+| Llama 3.1 70b     | Meta (Estados Unidos)      |         23/07/2024 |               45 |                  43 |         55,0 |
 
 Todos esses modelos são bastante recentes. Com exceção do Claude 3 Opus, lançado em março (mas também disponibilizado no Brasil apenas ontem), todos os outros modelos foram lançados nos últimos três meses. Esse fato reforça a constatação de que os modelos de linguagem seguem melhorando e devem melhorar ainda mais. Se hoje apenas o Claude 3.5 Sonnet é capaz de ser aprovado no Enam, as próximas versões do ChatGPT, do Sabiá, do Llama e do Qwen — além de outros modelos não listados — muito provavelmente também terão essa habilidade.
 

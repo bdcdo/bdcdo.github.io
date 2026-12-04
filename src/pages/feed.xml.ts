@@ -1,7 +1,7 @@
 // RSS do blog em /feed.xml, o mesmo endereço do feed do site em Jekyll.
 import rss from "@astrojs/rss";
 import type { APIContext } from "astro";
-import { posts } from "../lib/conteudo";
+import { posts, urlPost } from "../lib/conteudo";
 import { SITE } from "../lib/site";
 
 export async function GET(context: APIContext) {
@@ -14,7 +14,7 @@ export async function GET(context: APIContext) {
       title: p.data.titulo,
       description: p.data.subtitulo,
       pubDate: p.data.data,
-      link: `/blog/${p.id}/`,
+      link: urlPost(p),
       categories: p.data.tags,
     })),
   });

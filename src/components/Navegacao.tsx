@@ -2,7 +2,8 @@
 // em tela estreita, o menu sanduíche que abre os links embaixo, como no al-folio.
 import { useEffect, useState } from "preact/hooks";
 import type { ItemMenu } from "../lib/site";
-import { IconePreact } from "./IconePreact";
+import Icone from "./Icone";
+import { moonFilled, sunFilled, sunMoon } from "../lib/icones";
 
 type Ajuste = "system" | "light" | "dark";
 
@@ -17,7 +18,6 @@ function aplicaTema(ajuste: Ajuste) {
   window.setTimeout(() => html.classList.remove("transicao-tema"), 750);
   html.dataset.themeSetting = ajuste;
   html.dataset.theme = temaCalculado(ajuste);
-  document.dispatchEvent(new CustomEvent("tema-alterado"));
 }
 
 function BotaoTema() {
@@ -25,7 +25,7 @@ function BotaoTema() {
   const [ajuste, setAjuste] = useState<Ajuste>("system");
 
   useEffect(() => {
-    setAjuste((localStorage.getItem("theme") as Ajuste | null) ?? "system");
+    setAjuste((document.documentElement.dataset.themeSetting as Ajuste | undefined) ?? "system");
   }, []);
 
   useEffect(() => {
@@ -51,12 +51,16 @@ function BotaoTema() {
       class="text-texto hover:text-tema cursor-pointer border-0 bg-transparent p-0 pt-[3px] pl-[10px] leading-6"
       onClick={() => {
         const novo = proximo[ajuste];
-        localStorage.setItem("theme", novo);
+        try {
+          localStorage.setItem("theme", novo);
+        } catch {
+          // Armazenamento bloqueado: o tema muda só nesta página.
+        }
         aplicaTema(novo);
         setAjuste(novo);
       }}
     >
-      <IconePreact nome={ajuste === "system" ? "sunMoon" : ajuste === "dark" ? "moonFilled" : "sunFilled"} />
+      <Icone icone={ajuste === "system" ? sunMoon : ajuste === "dark" ? moonFilled : sunFilled} />
     </button>
   );
 }

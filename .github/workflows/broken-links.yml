@@ -1,6 +1,7 @@
 name: Check for broken links
 
-# Confere os links internos do site gerado (offline) e os externos do conteúdo.
+# Confere os links internos do site gerado (offline). Links externos não entram: revistas e
+# jornais costumam bloquear robôs, e o resultado oscilaria.
 on:
   push:
     branches:

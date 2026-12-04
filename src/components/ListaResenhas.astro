@@ -2,7 +2,7 @@
 // Lista de resenhas no desenho da página de publicações: capa à esquerda e, ao lado, título, autoria, nota e data.
 import { Picture } from "astro:assets";
 import Estrelas from "./Estrelas.astro";
-import { TIPOS_RESENHA, dataPorExtenso, type Resenha } from "../lib/conteudo";
+import { TIPOS_RESENHA, dataPorExtenso, urlResenha, type Resenha } from "../lib/conteudo";
 
 interface Props {
   lista: Resenha[];
@@ -21,10 +21,11 @@ const { lista } = Astro.props;
           <div class="-mx-[15px] flex flex-wrap">
             <div class="mb-2 w-1/3 px-[15px] sm:w-1/6">
               {r.data.capa && (
-                <a href={`/hobbies/${t.rota}/${r.id}/`}>
+                <a href={urlResenha(r)}>
                   <Picture
                     src={r.data.capa}
-                    formats={["avif", "webp"]}
+                    formats={["avif"]}
+                    fallbackFormat="webp"
                     widths={[200, 400]}
                     width={400}
                     sizes="200px"
@@ -34,9 +35,9 @@ const { lista } = Astro.props;
                 </a>
               )}
             </div>
-            <div class="w-2/3 px-[15px] sm:w-2/3">
+            <div class="w-2/3 px-[15px]">
               <div class="font-normal">
-                <a href={`/hobbies/${t.rota}/${r.id}/`} class="text-texto hover:text-tema">
+                <a href={urlResenha(r)} class="text-texto hover:text-tema">
                   {r.data.titulo}
                 </a>
               </div>

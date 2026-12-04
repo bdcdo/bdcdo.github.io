@@ -3,18 +3,10 @@
 import Base from "../../../layouts/Base.astro";
 import CabecalhoSecao from "../../../components/CabecalhoSecao.astro";
 import ItemPost from "../../../components/ItemPost.astro";
-import { posts, slugTag, type Post } from "../../../lib/conteudo";
+import { postsPorTag } from "../../../lib/conteudo";
 
 export async function getStaticPaths() {
-  const todos = await posts();
-  const porTag = new Map<string, { nome: string; lista: Post[] }>();
-  for (const p of todos)
-    for (const t of p.data.tags) {
-      const s = slugTag(t);
-      if (!porTag.has(s)) porTag.set(s, { nome: t, lista: [] });
-      porTag.get(s)!.lista.push(p);
-    }
-  return [...porTag.entries()].map(([tag, { nome, lista }]) => ({ params: { tag }, props: { nome, lista } }));
+  return [...(await postsPorTag()).entries()].map(([tag, { nome, lista }]) => ({ params: { tag }, props: { nome, lista } }));
 }
 
 const { nome, lista } = Astro.props;

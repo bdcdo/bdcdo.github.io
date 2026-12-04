@@ -2,10 +2,9 @@
 // Moldura de todas as páginas: <head> com metadados e Open Graph, barra de navegação fixa,
 // barra de progresso da rolagem, conteúdo centralizado (1080 px) e botão de voltar ao topo.
 import "../styles/global.css";
-import { getCollection } from "astro:content";
 import Navegacao from "../components/Navegacao";
-import ProgressoLeitura from "../components/ProgressoLeitura";
-import VoltarAoTopo from "../components/VoltarAoTopo";
+import Rolagem from "../components/Rolagem";
+import { resenhas } from "../lib/conteudo";
 import { MENU, SITE } from "../lib/site";
 
 interface Props {
@@ -24,7 +23,7 @@ const imagemAbs = new URL(imagem, SITE.url).href;
 const atual = Astro.url.pathname;
 
 // "Hobbies" só entra no menu depois da primeira resenha publicada.
-const temResenhas = (await getCollection("resenhas", ({ data }) => !data.rascunho)).length > 0;
+const temResenhas = (await resenhas()).length > 0;
 const menu = MENU.filter((item) => item.href !== "/hobbies/" || temResenhas);
 const favicon = `data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>${SITE.favicon}</text></svg>`;
 ---
@@ -61,13 +60,17 @@ const favicon = `data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 
     <script is:inline>
       (function () {
         var h = document.documentElement;
-        var ajuste = localStorage.getItem("theme") || "system";
-        var escuro = ajuste === "dark" || (ajuste === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
-        h.dataset.themeSetting = ajuste;
-        h.dataset.theme = escuro ? "dark" : "light";
         var lingua = (navigator.language || "").slice(0, 2) === "pt" ? "pt" : "en";
         h.lang = lingua;
         h.dataset.lang = lingua;
+        // Com o armazenamento bloqueado (Safari, cookies desligados), localStorage lança erro.
+        var ajuste = "system";
+        try {
+          ajuste = localStorage.getItem("theme") || "system";
+        } catch (e) {}
+        var escuro = ajuste === "dark" || (ajuste === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+        h.dataset.themeSetting = ajuste;
+        h.dataset.theme = escuro ? "dark" : "light";
       })();
     </script>
   </head>
@@ -76,11 +79,10 @@ const favicon = `data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 
       <nav class="fixed inset-x-0 top-0 z-20 border-b border-divisoria bg-fundo px-4 py-2 opacity-95" aria-label="Principal">
         <Navegacao client:load itens={menu} atual={atual} nome={SITE.nome} mostraNome={atual !== "/"} />
       </nav>
-      <ProgressoLeitura client:idle />
+      <Rolagem client:idle />
     </header>
     <main class="mx-auto mt-12 mb-12 max-w-site px-[15px]">
       <slot />
     </main>
-    <VoltarAoTopo client:idle />
   </body>
 </html>

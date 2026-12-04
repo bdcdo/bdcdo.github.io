@@ -13,8 +13,9 @@
   --color-texto-claro: var(--texto-claro);
   --color-tema: var(--tema);
   --color-divisoria: var(--divisoria);
-  --color-cartao: var(--cartao);
   --color-codigo: var(--codigo);
+  --color-topo-fundo: var(--topo-fundo);
+  --color-topo-texto: var(--topo-texto);
   --container-site: 1080px;
 }
 
@@ -24,8 +25,11 @@
   --texto-claro: #6b7280;
   --tema: #0f766e;
   --divisoria: rgba(0, 0, 0, 0.1);
-  --cartao: #f5f5f4;
   --codigo: rgba(15, 118, 110, 0.06);
+  /* tabelas no estilo dos slides (template Insper): cabeçalho chapado e corpo zebrado */
+  --tabela-cabecalho: #0f766e;
+  --tabela-linha: #ffffff;
+  --tabela-zebra: #ebebea;
   --topo-fundo: rgba(28, 25, 23, 0.4);
   --topo-texto: #f5f5f4;
   color-scheme: light;
@@ -37,8 +41,9 @@ html[data-theme="dark"] {
   --texto-claro: #6b7280;
   --tema: #4a9a8e;
   --divisoria: #2d333b;
-  --cartao: #161b22;
   --codigo: #1a2332;
+  --tabela-linha: #161b22;
+  --tabela-zebra: #1f2630;
   --topo-fundo: rgba(245, 245, 244, 0.5);
   --topo-texto: #1c1917;
   color-scheme: dark;
@@ -50,7 +55,6 @@ html.transicao-tema *,
 html.transicao-tema *::before,
 html.transicao-tema *::after {
   transition: all 750ms !important;
-  transition-delay: 0 !important;
 }
 
 /* Textos em português e inglês convivem no HTML; o script do <head> escolhe pela língua do navegador.
@@ -61,10 +65,6 @@ html[data-lang="en"] .lang[data-lang="pt"] {
 }
 
 @layer base {
-  html {
-    font-size: 16px;
-  }
-
   body {
     @apply bg-fundo text-texto font-sans text-base leading-6 font-light;
     -webkit-font-smoothing: antialiased;
@@ -143,7 +143,7 @@ html[data-lang="en"] .lang[data-lang="pt"] {
     }
     /* Links no meio do texto ficam sublinhados: no tema escuro nenhuma cor separa o link do texto
        com 3:1 sem perder 4,5:1 sobre o fundo, então a cor sozinha não basta (WCAG 1.4.1). */
-    & a:not(.btn) {
+    & a {
       text-decoration: underline;
       text-underline-offset: 0.15em;
     }
@@ -168,19 +168,43 @@ html[data-lang="en"] .lang[data-lang="pt"] {
       height: auto;
     }
     & figure img {
-      @apply rounded shadow-[0_2px_5px_0_rgba(0,0,0,0.16),0_2px_10px_0_rgba(0,0,0,0.12)];
+      @apply sombra-1 rounded;
     }
     & figcaption {
       @apply text-texto-claro mt-3 text-center text-sm;
     }
+    /* Tabelas no estilo dos slides do template Insper: cabeçalho na cor do tema com texto branco
+       em negrito, corpo zebrado, sem bordas e algarismos de largura fixa. Em tela estreita, a
+       tabela rola na horizontal em vez de espremer as colunas. */
     & table {
-      @apply w-full border-collapse;
+      display: block;
+      width: max-content;
+      max-width: 100%;
+      overflow-x: auto;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
       & th,
       & td {
-        @apply border-divisoria border-b px-3 py-2 text-left;
+        padding: 0.5rem 0.9rem;
       }
-      & th {
+      & thead th {
+        background-color: var(--tabela-cabecalho);
+        color: #ffffff;
         font-weight: 500;
+        vertical-align: bottom;
+      }
+      & tbody tr {
+        background-color: var(--tabela-linha);
+      }
+      & tbody tr:nth-child(even) {
+        background-color: var(--tabela-zebra);
+      }
+      @media (max-width: 575px) {
+        font-size: 0.875rem;
+        & th,
+        & td {
+          padding: 0.4rem 0.6rem;
+        }
       }
     }
     & hr {
@@ -216,8 +240,20 @@ progress.progresso {
   }
 }
 
-/* A capa ampliada (medium-zoom) fica por cima da barra de navegação fixa. */
+/* Capa ampliada (medium-zoom): por cima da barra de navegação fixa, sobre o fundo do tema quase
+   opaco, como no al-folio. O !important vence a cor que o medium-zoom põe no style do elemento. */
 .medium-zoom-overlay,
 .medium-zoom-image--opened {
   z-index: 30;
+}
+.medium-zoom-overlay {
+  background: color-mix(in srgb, var(--fundo) 93%, transparent) !important;
+}
+
+/* Título principal das páginas (40 px, fino), o .post-title do al-folio. */
+@utility titulo-pagina {
+  margin-bottom: 0.5rem;
+  font-size: 2.5rem;
+  line-height: 1.2;
+  font-weight: 300;
 }

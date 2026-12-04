@@ -13,7 +13,6 @@ export interface Autor {
 
 export interface Publicacao {
   chave: string;
-  tipo: string;
   ano: string;
   titulo: string;
   autores: Autor[];
@@ -50,13 +49,19 @@ export function parseBib(texto: string): EntradaBruta[] {
       .trim()
       .toLowerCase();
     const virgula = texto.indexOf(",", abre);
+    if (abre === -1 || virgula === -1) throw new Error(`.bib malformado perto de "${texto.slice(i, i + 40)}"`);
     const chave = texto.slice(abre + 1, virgula).trim();
+    // Erro de sintaxe no .bib para o build com a chave da entrada, em vez de travar o laço.
+    const falha = (motivo: string): never => {
+      throw new Error(`.bib malformado na entrada "${chave}": ${motivo}`);
+    };
     let pos = virgula + 1;
     const campos: Record<string, string> = {};
     for (;;) {
       while (/[\s,]/.test(texto[pos] ?? "")) pos++;
       if (texto[pos] === "}" || pos >= texto.length) break;
       const igual = texto.indexOf("=", pos);
+      if (igual === -1) falha(`campo sem "=" em "${texto.slice(pos, pos + 30)}"`);
       const nome = texto.slice(pos, igual).trim().toLowerCase();
       pos = igual + 1;
       while (/\s/.test(texto[pos])) pos++;
@@ -75,11 +80,13 @@ export function parseBib(texto: string): EntradaBruta[] {
           else if (c === "}" && nivel > 0) nivel--;
           else if (c === fecha && nivel === 0) break;
         }
+        if (pos >= texto.length) falha("chave ou aspas sem fechamento");
         valor = texto.slice(inicio, pos);
         pos++;
       } else {
         // Valor sem chaves: número ou macro (month = may).
         const fim = texto.slice(pos).search(/[,}\n]/);
+        if (fim <= 0) falha(`valor vazio ou sem fim em "${texto.slice(pos, pos + 30)}"`);
         valor = texto.slice(pos, pos + fim).trim();
         pos += fim;
       }
@@ -145,10 +152,13 @@ function caminhoLocal(valor: string, pasta: string): string {
 
 function montaPublicacao(e: EntradaBruta, lingua: Lingua): Publicacao {
   const c = e.campos;
-  const autores = (c.author ?? "").split(/\s+and\s+/).map((a) => {
-    const p = parseAutor(a);
-    return { nome: p.completo, proprio: p.sobrenome === PROPRIO.sobrenome && p.nome === PROPRIO.nome };
-  });
+  const autores = (c.author ?? "")
+    .split(/\s+and\s+/)
+    .filter((a) => a.trim())
+    .map((a) => {
+      const p = parseAutor(a);
+      return { nome: p.completo, proprio: p.sobrenome === PROPRIO.sobrenome && p.nome === PROPRIO.nome };
+    });
 
   // Como no jekyll-scholar, um campo `type` (ex.: "preprint") toma o lugar do tipo da entrada; com ele,
   // o veículo não aparece, e quem diz o que é o trabalho é o campo `note`.
@@ -178,7 +188,6 @@ function montaPublicacao(e: EntradaBruta, lingua: Lingua): Publicacao {
 
   return {
     chave: e.chave,
-    tipo: e.tipo,
     ano: c.year ?? "",
     titulo: tipografia(limpaLatex(c.title ?? "")),
     autores,

@@ -1,5 +1,5 @@
 // Dados gerais do site (o que antes ficava em _config.yml).
-import type { NomeIcone } from "./icones";
+import { github, googleScholar, lattes, linkedin, orcid, type Icone } from "./icones";
 
 export const SITE = {
   url: "https://brunodcdo.com.br",
@@ -17,15 +17,15 @@ export const SITE = {
 export interface Rede {
   titulo: string;
   href: string;
-  icone: NomeIcone;
+  icone: Icone;
 }
 
 export const REDES: Rede[] = [
-  { titulo: "ORCID", href: "https://orcid.org/0000-0002-1943-0110", icone: "orcid" },
-  { titulo: "Google Scholar", href: "https://scholar.google.com/citations?user=cUgBA_YAAAAJ", icone: "googleScholar" },
-  { titulo: "Lattes", href: "http://lattes.cnpq.br/6437771006032204", icone: "lattes" },
-  { titulo: "GitHub", href: "https://github.com/bdcdo", icone: "github" },
-  { titulo: "LinkedIn", href: "https://www.linkedin.com/in/brunodacunhadeoliveira", icone: "linkedin" },
+  { titulo: "ORCID", href: "https://orcid.org/0000-0002-1943-0110", icone: orcid },
+  { titulo: "Google Scholar", href: "https://scholar.google.com/citations?user=cUgBA_YAAAAJ", icone: googleScholar },
+  { titulo: "Lattes", href: "http://lattes.cnpq.br/6437771006032204", icone: lattes },
+  { titulo: "GitHub", href: "https://github.com/bdcdo", icone: github },
+  { titulo: "LinkedIn", href: "https://www.linkedin.com/in/brunodacunhadeoliveira", icone: linkedin },
 ];
 
 export interface ItemMenu {

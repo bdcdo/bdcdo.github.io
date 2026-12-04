@@ -1,0 +1,26 @@
+---
+// Ano e tags de um post (ícone de calendário, ano · #tag · #tag), na lista e na página do post.
+import Icone from "./Icone";
+import { calendar, hashtag } from "../lib/icones";
+import { urlTag } from "../lib/conteudo";
+
+interface Props {
+  data: Date;
+  tags: string[];
+  class?: string;
+}
+const { data, tags, class: classe } = Astro.props;
+---
+
+<p class:list={["pt-1 text-sm leading-[1.5] text-texto-claro", classe]}>
+  <Icone icone={calendar} class="text-[0.875em]" />
+  {data.getUTCFullYear()}
+  {tags.map((t) => (
+    <>
+      <span class="mx-2">&middot;</span>
+      <a href={urlTag(t)} class="text-texto-claro hover:text-tema">
+        <Icone icone={hashtag} class="text-[0.875em]" /> {t}
+      </a>
+    </>
+  ))}
+</p>

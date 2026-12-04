@@ -2,7 +2,8 @@
 // Página inicial: apresentação em português e inglês, foto à direita e ícones de contato embaixo.
 import { Picture } from "astro:assets";
 import Base from "../layouts/Base.astro";
-import Icone from "../components/Icone.astro";
+import Icone from "../components/Icone";
+import { envelope } from "../lib/icones";
 import foto from "../assets/prof_pic.jpg";
 import { Content as SobrePt } from "../textos/sobre-pt.md";
 import { Content as SobreEn } from "../textos/sobre-en.md";
@@ -48,12 +49,13 @@ const jsonLd = {
 ---
 
 <Base jsonLd={jsonLd}>
-  <h1 class="mb-2 text-[2.5rem] leading-[1.2] font-light">{SITE.nome}</h1>
+  <h1 class="titulo-pagina">{SITE.nome}</h1>
   <article>
     <figure class="mb-4 w-full sm:float-right sm:ml-4 sm:w-[30%]">
       <Picture
         src={foto}
-        formats={["avif", "webp"]}
+        formats={["avif"]}
+        fallbackFormat="webp"
         widths={[480, 800]}
         width={800}
         sizes="(min-width: 1080px) 315px, (min-width: 576px) 30vw, 95vw"
@@ -73,13 +75,13 @@ const jsonLd = {
     </div>
     <div class="clear-both text-center text-[4rem] leading-[1.5]">
       <a href={`mailto:${emailCodificado}`} title="email" class="text-texto hover:text-tema">
-        <Icone nome="envelope" />
+        <Icone icone={envelope} />
       </a>
       {REDES.map((r) => (
         <>
           {" "}
           <a href={r.href} title={r.titulo} rel="external nofollow noopener" target="_blank" class="text-texto hover:text-tema">
-            <Icone nome={r.icone} />
+            <Icone icone={r.icone} />
           </a>
         </>
       ))}

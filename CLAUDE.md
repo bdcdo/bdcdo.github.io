@@ -61,4 +61,5 @@ Não há suíte de testes. O CI confere Prettier, `astro check`, build e links i
 - Branch padrão `master`; trabalho em PR a partir de uma branch de tópico (português, kebab-case).
 - Commits, títulos de PR, comentários de código e textos do site em português.
 - Ações do GitHub fixadas pelo SHA completo, com a versão em comentário; o Dependabot propõe atualizações por mês, com 7 dias de espera.
-- `src/lib/icones.ts` saiu das fontes de ícone que o al-folio usava (Font Awesome, Academicons, Tabler). Para um ícone novo, acrescentar o caminho SVG à mão, respeitando a licença do pacote de origem.
+- `src/lib/icones.ts` saiu das fontes de ícone que o al-folio usava (Font Awesome, Academicons, Tabler), com um export por ícone, para o JavaScript do navegador levar só os usados. O componente `Icone.tsx` desenha qualquer um deles, nas páginas `.astro` (sem JavaScript) e nos componentes Preact. Para um ícone novo, acrescentar o caminho SVG à mão, respeitando a licença do pacote de origem.
+- Tabelas em Markdown dentro de `.prosa` seguem o estilo dos slides do template Insper: cabeçalho chapado na cor do tema com texto branco, corpo zebrado, sem bordas e algarismos de largura fixa (`global.css`). Alinhe à direita as colunas de números (`---:`).

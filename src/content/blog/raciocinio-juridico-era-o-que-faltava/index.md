@@ -3,7 +3,6 @@ titulo: "Raciocínio jurídico era o que faltava para as IAs"
 subtitulo: "OpenAI o1 e seus sucessores podem representar novo salto no uso de IAs no Direito"
 data: 2025-01-19
 tags: ["inteligência artificial", "direito"]
-capa: ./imagem-1.png
 publicadoOriginalmente:
   veiculo: "JOTA"
   url: https://www.jota.info/artigos/raciocinio-juridico-era-o-que-faltava-para-as-ias
@@ -26,7 +25,16 @@ E será que em provas mais difíceis, como o Exame Nacional da Magistratura (ENA
 
 O resultado você confere na tabela abaixo, em ordem decrescente de número de acertos (duas questões foram anuladas, então as porcentagens de acerto foram calculadas considerando um total de 78 questões):
 
-![Tabela de acertos no 2º Enam (78 questões válidas): o1 preview 69 (88,5%), Claude 3.5 Sonnet 62 (79,5%), Gemini 2.0 Flash 60 (76,9%), GPT 4o 58 (74,4%), Sabiá 3 56 (71,8%), Llama 3.1 405b 51 (65,4%), Qwen 2.5 72b 50 (64,1%) e DeepSeek V3 46 (58,2%)](./imagem-1.png)
+| Modelo            | Desenvolvedora             | Nº de acertos | % de acertos |
+| :---------------- | :------------------------- | ------------: | -----------: |
+| o1 preview        | Open AI (Estados Unidos)   |            69 |         88,5 |
+| Claude 3.5 Sonnet | Anthropic (Estados Unidos) |            62 |         79,5 |
+| Gemini 2.0 Flash  | Google (Estados Unidos)    |            60 |         76,9 |
+| GPT 4o            | Open AI (Estados Unidos)   |            58 |         74,4 |
+| Sabiá 3           | Maritaca AI (Brasil)       |            56 |         71,8 |
+| Llama 3.1 405b    | Meta (Estados Unidos)      |            51 |         65,4 |
+| Qwen 2.5 72b      | Alibaba (China)            |            50 |         64,1 |
+| DeepSeek V3       | DeepSeek (China)           |            46 |         58,2 |
 
 Considero esse resultado ainda mais impressionante que o observado na OAB. Na OAB, o segundo melhor modelo acertou 70 de 79 questões, enquanto o o1 preview acertou 75 – ou seja, uma melhoria de 7% em comparação com o melhor resultado anterior. Já no ENAM o resultado foi 11% superior ao antigo melhor resultado, partindo de 62 para 69 em uma prova considerada muito mais difícil.
 

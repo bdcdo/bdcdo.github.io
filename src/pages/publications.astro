@@ -13,7 +13,7 @@ import refsEn from "../data/bibliography/refs-en.bib?raw";
   titulo="Publicações"
   descricao="Artigos, preprints e relatórios de Bruno da Cunha de Oliveira sobre judicialização da saúde, NatJus, STF e pesquisa empírica em direito, com PDFs e resumos."
 >
-  <h1 class="mb-2 text-[2.5rem] leading-[1.2] font-light">
+  <h1 class="titulo-pagina">
     <span class="lang" data-lang="pt">
       Publicações
     </span>
@@ -22,7 +22,7 @@ import refsEn from "../data/bibliography/refs-en.bib?raw";
     </span>
   </h1>
   <div class="lang" data-lang="pt">
-    <ListaPublicacoes bib={preprintsPt} lingua="pt" />
+    <ListaPublicacoes bib={preprintsPt} lingua="pt" primeiraCapaJa />
     <hr />
     <ListaPublicacoes bib={refsPt} lingua="pt" />
   </div>
@@ -34,9 +34,16 @@ import refsEn from "../data/bibliography/refs-en.bib?raw";
 </Base>
 
 <script>
-  // Capas ampliáveis com medium-zoom, com o fundo do tema atual quase opaco (como no al-folio).
+  // Botões ABS: abrem e fecham o resumo que está logo abaixo (aria-hidden controla a transição no CSS).
+  for (const botao of document.querySelectorAll<HTMLButtonElement>("button[data-resumo]")) {
+    botao.addEventListener("click", () => {
+      const aberto = botao.getAttribute("aria-expanded") !== "true";
+      botao.setAttribute("aria-expanded", String(aberto));
+      document.getElementById(botao.getAttribute("aria-controls")!)?.setAttribute("aria-hidden", String(!aberto));
+    });
+  }
+
+  // Capas ampliáveis com medium-zoom; a cor do fundo vem do CSS (.medium-zoom-overlay em global.css).
   import mediumZoom from "medium-zoom";
-  const fundo = () => getComputedStyle(document.documentElement).getPropertyValue("--fundo").trim() + "ee";
-  const zoom = mediumZoom("[data-zoomable]", { background: fundo() });
-  document.addEventListener("tema-alterado", () => zoom.update({ background: fundo() }));
+  mediumZoom("[data-zoomable]");
 </script>

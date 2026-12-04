@@ -1,7 +1,7 @@
 ---
 // Um post na lista do blog: título, subtítulo, tempo de leitura, data e tags.
-import Icone from "./Icone.astro";
-import { dataPorExtenso, minutosDeLeitura, slugTag, type Post } from "../lib/conteudo";
+import LinhaTags from "./LinhaTags.astro";
+import { dataPorExtenso, minutosDeLeitura, urlPost, type Post } from "../lib/conteudo";
 
 interface Props {
   post: Post;
@@ -12,28 +12,19 @@ const { titulo, subtitulo, data, tags, publicadoOriginalmente } = post.data;
 
 <li class="border-b border-divisoria py-8">
   <h3 class="mb-2 text-[1.75rem] leading-[1.2] font-light">
-    <a href={`/blog/${post.id}/`} class="text-texto hover:text-tema hover:no-underline">
+    <a href={urlPost(post)} class="text-texto hover:text-tema hover:no-underline">
       {titulo}
     </a>
   </h3>
   {subtitulo && <p class="mb-4">{subtitulo}</p>}
   <p class="text-sm leading-[1.5] text-texto-claro">
-    {minutosDeLeitura(post.body)} min de leitura <span class="mx-2">&middot;</span> {dataPorExtenso(data)}
+    {minutosDeLeitura(post.body)} min de leitura <span class="mx-2">&middot;</span>
+    {dataPorExtenso(data)}
     {publicadoOriginalmente && (
       <>
         <span class="mx-2">&middot;</span> publicado antes no {publicadoOriginalmente.veiculo}
       </>
     )}
   </p>
-  <p class="mb-4 pt-1 text-sm leading-[1.5] text-texto-claro">
-    <Icone nome="calendar" class="text-[0.875em]" /> {data.getUTCFullYear()}
-    {tags.map((t) => (
-      <>
-        <span class="mx-2">&middot;</span>
-        <a href={`/blog/tag/${slugTag(t)}/`} class="text-texto-claro hover:text-tema">
-          <Icone nome="hashtag" class="text-[0.875em]" /> {t}
-        </a>
-      </>
-    ))}
-  </p>
+  <LinhaTags data={data} tags={tags} class="mb-4" />
 </li>
