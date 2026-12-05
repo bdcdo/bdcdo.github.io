@@ -22,7 +22,7 @@ const { itens, atual, nome, inicio, mostraNome, outraLingua, rotuloTema } = Astr
 const ativo = (href: string) => (href === inicio ? atual === inicio : atual.startsWith(href));
 ---
 
-<div class="mx-auto flex max-w-site flex-wrap items-center px-[15px]">
+<div class="mx-auto flex w-full max-w-site flex-wrap items-center px-margem">
   {mostraNome && (
     <a href={inicio} class="py-[5px] font-serif text-h3 font-medium max-sm:text-h4 text-texto hover:no-underline">
       {nome}

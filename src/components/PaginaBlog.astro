@@ -4,8 +4,8 @@
 import Base from "../layouts/Base.astro";
 import CabecalhoSecao from "./CabecalhoSecao.astro";
 import ItemPost from "./ItemPost.astro";
-import { posts, traducao, urlBlog } from "../lib/conteudo";
-import { TEXTOS, type Lingua } from "../lib/site";
+import { posts, traducao, urlBlog, urlPost } from "../lib/conteudo";
+import { SITE, TEXTOS, type Lingua } from "../lib/site";
 
 interface Props {
   lingua: Lingua;
@@ -16,9 +16,26 @@ const outra: Lingua = lingua === "pt" ? "en" : "pt";
 const lista = await posts(lingua);
 const semTraducao = [];
 for (const p of await posts(outra)) if (!(await traducao(p))) semTraducao.push(p);
+// O blog como schema.org Blog, com a lista de posts da língua da página.
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Blog",
+  url: new URL(urlBlog(lingua), SITE.url).href,
+  name: `Blog | ${SITE.nome}`,
+  description: textos.descricao,
+  inLanguage: TEXTOS[lingua].htmlLang,
+  author: { "@type": "Person", "@id": `${SITE.url}/#person`, name: SITE.nome, url: `${SITE.url}/` },
+  blogPost: lista.map((p) => ({
+    "@type": "BlogPosting",
+    "@id": `${new URL(urlPost(p), SITE.url).href}#post`,
+    url: new URL(urlPost(p), SITE.url).href,
+    headline: p.data.titulo,
+    datePublished: p.data.data.toISOString(),
+  })),
+};
 ---
 
-<Base lingua={lingua} outraVersao={urlBlog(outra)} titulo="Blog" descricao={textos.descricao}>
+<Base lingua={lingua} outraVersao={urlBlog(outra)} titulo="Blog" descricao={textos.descricao} jsonLd={jsonLd}>
   <CabecalhoSecao titulo="Blog" />
   {lista.length > 0 && (
     <ul class="mb-10 list-none p-0">

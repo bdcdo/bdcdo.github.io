@@ -18,8 +18,8 @@ const { lista } = Astro.props;
       const t = TIPOS_RESENHA[r.data.tipo];
       return (
         <li class="mb-4 border-l-[3px] border-transparent pl-4 transition-colors duration-300 hover:border-tema">
-          <div class="-mx-[15px] flex flex-wrap">
-            <div class="mb-2 w-1/3 px-[15px] sm:w-1/6">
+          <div class="-mx-margem flex flex-wrap">
+            <div class="mb-2 w-1/3 px-margem sm:w-1/6">
               {r.data.capa && (
                 <a href={urlResenha(r)}>
                   <Picture
@@ -35,7 +35,7 @@ const { lista } = Astro.props;
                 </a>
               )}
             </div>
-            <div class="w-2/3 px-[15px]">
+            <div class="w-2/3 px-margem">
               <div class="font-semibold">
                 <a href={urlResenha(r)} class="text-texto hover:text-tema">
                   {r.data.titulo}

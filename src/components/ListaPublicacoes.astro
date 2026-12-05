@@ -45,8 +45,8 @@ async function capa(nome?: string) {
     const outraLingua = p.linguaOriginal !== (lingua === "pt" ? "pt-BR" : "en") ? p.linguaOriginal : undefined;
     return (
       <li class="mb-4 border-l-[3px] border-transparent pl-4 transition-colors duration-300 hover:border-tema">
-        <div class="-mx-[15px] flex flex-wrap">
-          <div class:list={["mb-3 w-1/2 px-[15px] sm:mb-2 sm:w-1/6", !c && "max-sm:hidden"]}>
+        <div class="-mx-margem flex flex-wrap">
+          <div class:list={["mb-3 w-1/2 px-margem sm:mb-2 sm:w-1/6", !c && "max-sm:hidden"]}>
             {c && (
               <Picture
                 src={c.imagem}
@@ -64,7 +64,7 @@ async function capa(nome?: string) {
               />
             )}
           </div>
-          <div id={p.chave} class="w-full px-[15px] sm:w-2/3">
+          <div id={p.chave} class="w-full px-margem sm:w-2/3">
             <div>
               <span class="font-medium" lang={outraLingua}>
                 {p.titulo}

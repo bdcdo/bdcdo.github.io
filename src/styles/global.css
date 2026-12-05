@@ -20,6 +20,9 @@
   --color-topo-fundo: var(--topo-fundo);
   --color-topo-texto: var(--topo-texto);
   --container-site: 1080px;
+  /* Espaços que se repetem no site: viram px-margem, -mx-margem, pt-menu, min-h-menu... */
+  --spacing-margem: 15px; /* margem lateral do conteúdo e das colunas */
+  --spacing-menu: 3.5rem; /* altura do menu fixo; o corpo começa logo abaixo dele */
 }
 
 /* Escala tipográfica: todo tamanho de letra do site sai daqui. Cada --text-x vira a classe text-x do
@@ -102,12 +105,30 @@ html[data-theme="dark"] {
   color-scheme: dark;
 }
 
-/* Troca de tema com transição suave (classe posta por 750 ms pelo botão). */
-html.transicao-tema,
-html.transicao-tema *,
-html.transicao-tema *::before,
-html.transicao-tema *::after {
-  transition: all 750ms !important;
+/* Troca de tema com transição suave (classe posta por 750 ms pelo botão), só para quem não pediu ao
+   sistema menos movimento. */
+@media (prefers-reduced-motion: no-preference) {
+  html.transicao-tema,
+  html.transicao-tema *,
+  html.transicao-tema *::before,
+  html.transicao-tema *::after {
+    transition: all 750ms !important;
+  }
+
+  /* Transição entre páginas (Chrome, Edge e Safari; nos outros, a troca é a de sempre): a página nova
+     surge num esmaecido curto, e o menu, com nome próprio na transição, fica parado. Sem JavaScript. */
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 180ms;
+  }
+}
+
+/* Links para âncoras (notas, seções) param abaixo do menu fixo, e não escondidos atrás dele. */
+html {
+  scroll-padding-top: calc(var(--spacing-menu) + 1rem);
 }
 
 @layer base {
@@ -128,6 +149,13 @@ html.transicao-tema *::after {
 
   a {
     @apply text-tema hover:text-tema-forte hover:underline;
+  }
+
+  /* Foco visível igual em todo o site, só para quem navega pelo teclado (não aparece no clique). */
+  :focus-visible {
+    outline: 2px solid var(--tema);
+    outline-offset: 2px;
+    border-radius: 2px;
   }
 
   strong,
@@ -493,5 +521,60 @@ progress.progresso {
   text-wrap: balance;
   @media (max-width: 575px) {
     font-size: var(--text-titulo-celular);
+  }
+}
+
+/* Impressão e "salvar como PDF": sem menu, barra de progresso nem botões; cores claras mesmo no tema
+   escuro; notas de rodapé no fim (e não na margem); endereço dos links externos entre parênteses. */
+@page {
+  margin: 2cm 2.2cm;
+}
+@media print {
+  :root,
+  html[data-theme="dark"] {
+    --fundo: #ffffff;
+    --texto: #000000;
+    --texto-claro: #333333;
+    --tema: #000000;
+    --divisoria: #cccccc;
+    --fio: #000000;
+    --zebra: #f2f2f2;
+    --codigo: #f2f2f2;
+  }
+  body {
+    padding-top: 0;
+  }
+  body > header,
+  #voltar-topo,
+  .botao-publicacao {
+    display: none !important;
+  }
+  main {
+    max-width: none;
+    margin-block: 0;
+  }
+  .texto-longo .nota-margem {
+    display: none !important;
+  }
+  .texto-longo .footnotes {
+    display: block !important;
+  }
+  .prosa a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.8em;
+    overflow-wrap: anywhere;
+  }
+  img,
+  figure,
+  table,
+  pre,
+  blockquote {
+    break-inside: avoid;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
   }
 }

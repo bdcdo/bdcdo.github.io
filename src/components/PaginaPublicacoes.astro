@@ -58,7 +58,7 @@ const textos = {
   </nav>
   {secoes.map(({ categoria, titulo, itens }, s) => (
     <section aria-labelledby={categoria}>
-      <h2 id={categoria} class="mt-10 mb-6 scroll-mt-20 border-t border-divisoria pt-4 text-h2 font-medium">
+      <h2 id={categoria} class="mt-10 mb-6 border-t border-divisoria pt-4 text-h2 font-medium">
         {titulo}
       </h2>
       <ListaPublicacoes itens={itens} lingua={lingua} primeiraCapaJa={s === 0} />
