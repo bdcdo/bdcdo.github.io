@@ -1,4 +1,5 @@
 ---
+import NotasNaMargem from "./NotasNaMargem.astro";
 // Página de um post, original (/blog/<pasta>/) ou tradução (/en/blog/<pasta>/): título, data, tags e o
 // texto (Markdown ou MDX, com componentes interativos). Com tradução, as duas versões apontam uma para a
 // outra (hreflang e link EN/PT do menu).
@@ -57,5 +58,6 @@ const outraVersao = await traducao(post);
       )}
       <Content />
     </div>
+    <NotasNaMargem />
   </article>
 </Base>

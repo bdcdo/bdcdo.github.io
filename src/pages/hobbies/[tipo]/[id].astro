@@ -1,4 +1,5 @@
 ---
+import NotasNaMargem from "../../../components/NotasNaMargem.astro";
 // Página de uma resenha: /hobbies/livros/<arquivo>/ ou /hobbies/filmes/<arquivo>/.
 import { Picture, getImage } from "astro:assets";
 import { render } from "astro:content";
@@ -60,5 +61,6 @@ const imagemOg = capa ? (await getImage({ src: capa, width: 800, format: "jpg" }
     <div class="prosa texto-longo">
       <Content />
     </div>
+    <NotasNaMargem />
   </article>
 </Base>

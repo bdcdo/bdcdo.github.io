@@ -275,11 +275,10 @@ html.transicao-tema *::after {
 /* Diagramação de texto longo (posts do blog e resenhas), por cima de .prosa. O texto corre numa
    coluna de cerca de 90 caracteres (--container-leitura), numa grade com linhas nomeadas:
      inteira: a largura toda (tabelas, centralizadas);
-     texto:   a coluna de leitura;
-     larga:   a coluna de leitura mais a das notas (imagens e gráficos).
-   Em tela larga (68rem: cabem texto, vão e notas; mudar junto com as larguras), a coluna das notas aparece à direita do texto e
-   cada nota de rodapé fica ao lado da sua chamada (cópia feita no build por
-   integracoes/notas-na-margem.mjs); a lista de notas do fim some. Em tela menor, o contrário.
+     texto:   a coluna de leitura (texto, imagens e gráficos, centralizados nela).
+   Em tela larga (68rem: cabem texto, vão e notas; mudar junto com as larguras), abre-se à direita do
+   texto a coluna das notas: cada nota de rodapé fica ao lado da sua chamada (cópia feita no build por
+   integracoes/notas-na-margem.mjs) e a lista de notas do fim some. Em tela menor, o contrário.
    O cabeçalho do post usa .grade-leitura, a mesma grade, para alinhar com o texto.
    Alinhado à esquerda e sem hifenização automática; sem linha final com uma palavra só. */
 @layer components {
@@ -287,15 +286,15 @@ html.transicao-tema *::after {
   .texto-longo {
     display: grid;
     grid-template-columns:
-      [inteira-start] minmax(0, 1fr) [texto-start larga-start] min(var(--container-leitura), 100%)
-      [texto-end] 0 [larga-end] minmax(0, 1fr) [inteira-end];
+      [inteira-start] minmax(0, 1fr) [texto-start] min(var(--container-leitura), 100%)
+      [texto-end] 0 minmax(0, 1fr) [inteira-end];
     & > * {
       grid-column: texto;
     }
     @media (min-width: 68rem) {
       grid-template-columns:
-        [inteira-start] minmax(0, 1fr) [texto-start larga-start] var(--container-leitura)
-        [texto-end] calc(var(--vao-notas) + var(--largura-notas)) [larga-end] minmax(0, 1fr) [inteira-end];
+        [inteira-start] minmax(0, 1fr) [texto-start] var(--container-leitura)
+        [texto-end] calc(var(--vao-notas) + var(--largura-notas)) minmax(0, 1fr) [inteira-end];
     }
   }
   .texto-longo {
@@ -329,7 +328,6 @@ html.transicao-tema *::after {
     }
     & > figure,
     & > p:has(> img:only-child) {
-      grid-column: larga;
       margin-top: 0.5rem;
       margin-bottom: 1.75rem;
       text-align: center;
@@ -370,20 +368,19 @@ html.transicao-tema *::after {
         padding-inline: 0.1em;
       }
     }
-    /* Notas na margem: só em tela larga. A nota flutua à direita, com margem negativa, a partir da
-       linha da chamada; uma nota mais comprida que o parágrafo empurra o parágrafo seguinte para baixo,
-       em vez de passar por cima da próxima nota. */
+    /* Notas na margem: só em tela larga. A nota sai do fluxo (position: absolute), à direita do bloco
+       em que está, na altura da linha da chamada; o texto não se mexe. Quando duas notas se sobrepõem,
+       o script de NotasNaMargem.astro afasta as duas: uma sobe e a outra desce o mínimo necessário. */
     & .nota-margem {
       display: none;
     }
     @media (min-width: 68rem) {
       & .nota-margem {
-        display: block;
-        float: right;
-        clear: right;
+        /* inline, e não block: assim a posição de partida é a linha da chamada, e não a linha de baixo. */
+        display: inline;
+        position: absolute;
+        left: calc(100% + var(--vao-notas));
         width: var(--largura-notas);
-        margin-right: calc(-1 * (var(--largura-notas) + var(--vao-notas)));
-        margin-bottom: 0.75rem;
         @apply text-meta text-texto-claro font-sans;
         text-align: left;
         & .nota-numero {
@@ -397,6 +394,9 @@ html.transicao-tema *::after {
           display: block;
           margin-top: 0.4em;
         }
+      }
+      & > * {
+        position: relative;
       }
       & .footnotes {
         display: none;
