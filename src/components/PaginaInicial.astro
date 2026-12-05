@@ -1,0 +1,92 @@
+---
+// Página inicial (/ em português, /en/ em inglês): apresentação, foto à direita e ícones de contato.
+import { Picture } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import Icone from "./Icone";
+import { envelope } from "../lib/icones";
+import foto from "../assets/prof_pic.jpg";
+import { Content as SobrePt } from "../textos/sobre-pt.md";
+import { Content as SobreEn } from "../textos/sobre-en.md";
+import { REDES, SITE, TEXTOS, type Lingua } from "../lib/site";
+
+interface Props {
+  lingua: Lingua;
+}
+const { lingua } = Astro.props;
+const Sobre = lingua === "pt" ? SobrePt : SobreEn;
+const inicio = lingua === "pt" ? "/" : "/en/";
+
+// E-mail com os caracteres em código percentual, como o al-folio fazia, para atrapalhar robôs simples.
+const emailCodificado = [...SITE.email].map((c) => (/[a-z]/.test(c) ? `%${c.charCodeAt(0).toString(16).toUpperCase()}` : c)).join("");
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${SITE.url}${inicio}#website`,
+      url: `${SITE.url}${inicio}`,
+      name: SITE.nome,
+      description: TEXTOS[lingua].descricao,
+      inLanguage: TEXTOS[lingua].htmlLang,
+      publisher: { "@id": `${SITE.url}/#person` },
+    },
+    {
+      "@type": "Person",
+      "@id": `${SITE.url}/#person`,
+      name: SITE.nome,
+      url: `${SITE.url}/`,
+      image: `${SITE.url}${SITE.ogImagem}`,
+      jobTitle: lingua === "pt" ? "Professor de ciência de dados aplicada ao direito" : "Professor of legal data science",
+      description: TEXTOS[lingua].descricao,
+      worksFor: { "@type": "CollegeOrUniversity", name: "Insper" },
+      affiliation: [
+        { "@type": "Organization", name: "Centro de Pesquisas em Direito e Avaliação de Tecnologias em Saúde (DATS)" },
+        { "@type": "Organization", name: "Laboratório de Dados e Pesquisa Empírica em Direito (LabDados), FGV Direito SP" },
+      ],
+      alumniOf: [
+        { "@type": "CollegeOrUniversity", name: "FGV Direito SP" },
+        { "@type": "CollegeOrUniversity", name: "Universidade de São Paulo" },
+      ],
+      knowsAbout: ["pesquisa empírica em direito", "judicialização da saúde", "ciência de dados aplicada ao direito", "inteligência artificial"],
+      sameAs: REDES.map((r) => r.href),
+    },
+  ],
+};
+---
+
+<Base lingua={lingua} outraVersao={lingua === "pt" ? "/en/" : "/"} jsonLd={jsonLd}>
+  <h1 class="titulo-pagina">{SITE.nome}</h1>
+  <article>
+    <figure class="mb-4 w-full sm:float-right sm:ml-4 sm:w-[30%]">
+      <Picture
+        src={foto}
+        formats={["avif"]}
+        fallbackFormat="webp"
+        widths={[480, 800]}
+        width={800}
+        sizes="(min-width: 1080px) 315px, (min-width: 576px) 30vw, 95vw"
+        alt={SITE.nome}
+        class="sombra-1 h-auto w-full rounded"
+        loading="eager"
+        fetchpriority="high"
+      />
+    </figure>
+    <div class="prosa">
+      <Sobre />
+    </div>
+    <div class="clear-both text-center text-[4rem] leading-[1.5]">
+      <a href={`mailto:${emailCodificado}`} title="email" class="text-texto hover:text-tema">
+        <Icone icone={envelope} />
+      </a>
+      {REDES.map((r) => (
+        <>
+          {" "}
+          <a href={r.href} title={r.titulo} rel="external nofollow noopener" target="_blank" class="text-texto hover:text-tema">
+            <Icone icone={r.icone} />
+          </a>
+        </>
+      ))}
+    </div>
+  </article>
+</Base>

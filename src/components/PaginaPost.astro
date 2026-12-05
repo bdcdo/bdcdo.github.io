@@ -1,0 +1,63 @@
+---
+import NotasNaMargem from "./NotasNaMargem.astro";
+// Página de um post, original (/blog/<pasta>/) ou tradução (/en/blog/<pasta>/): título, data, tags e o
+// texto (Markdown ou MDX, com componentes interativos). Com tradução, as duas versões apontam uma para a
+// outra (hreflang e link EN/PT do menu).
+import { getImage } from "astro:assets";
+import { render } from "astro:content";
+import Base from "../layouts/Base.astro";
+import LinhaTags from "./LinhaTags.astro";
+import { dataPorExtenso, linguaPost, traducao, urlPost, type Post } from "../lib/conteudo";
+import { TEXTOS } from "../lib/site";
+
+interface Props {
+  post: Post;
+}
+const { post } = Astro.props;
+const lingua = linguaPost(post);
+const textos = TEXTOS[lingua].blog;
+const { titulo, subtitulo, data, atualizado, tags, capa, publicadoOriginalmente } = post.data;
+const { Content } = await render(post);
+const imagemOg = capa ? (await getImage({ src: capa, width: 1200, format: "jpg" })).src : undefined;
+const outraVersao = await traducao(post);
+---
+
+<Base
+  lingua={lingua}
+  outraVersao={outraVersao && urlPost(outraVersao)}
+  titulo={titulo}
+  descricao={subtitulo ?? titulo}
+  imagem={imagemOg}
+  tipoOg="article"
+  larga
+>
+  <article lang={TEXTOS[lingua].htmlLang}>
+    <header class="grade-leitura mb-8">
+      <div class="border-b border-divisoria pb-6">
+        <h1 class="titulo-pagina">{titulo}</h1>
+        {subtitulo && <p class="mb-2 text-texto-claro">{subtitulo}</p>}
+        <p class="font-sans text-meta text-texto-claro">
+          {textos.publicadoEm} {dataPorExtenso(data, lingua)}
+          {atualizado && (
+            <>
+              <span class="mx-2">&middot;</span> {textos.atualizadoEm} {dataPorExtenso(atualizado, lingua)}
+            </>
+          )}
+        </p>
+        <LinhaTags data={data} tags={tags} lingua={lingua} />
+      </div>
+    </header>
+    <div class="prosa texto-longo">
+      {publicadoOriginalmente && (
+        <p>
+          <em>
+            {textos.publicadoOriginalmente}{" "}
+            {publicadoOriginalmente.url ? <a href={publicadoOriginalmente.url}>{publicadoOriginalmente.veiculo}</a> : publicadoOriginalmente.veiculo}.
+          </em>
+        </p>
+      )}
+      <Content />
+    </div>
+    <NotasNaMargem />
+  </article>
+</Base>

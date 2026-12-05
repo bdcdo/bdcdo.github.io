@@ -1,0 +1,102 @@
+---
+// Publicações (/publications/ em português, /en/publications/ em inglês), lidas do .bib de cada língua
+// em src/data/bibliography/ e separadas em seções (preprints, artigos, relatórios...), com um índice
+// no topo. A seção de cada entrada sai do tipo dela no .bib (ver `categoria` em src/lib/bibtex.ts).
+import Base from "../layouts/Base.astro";
+import ListaPublicacoes from "./ListaPublicacoes.astro";
+import { publicacoesPorCategoria } from "../lib/bibtex";
+import { SITE, type Lingua } from "../lib/site";
+import bibPt from "../data/bibliography/publicacoes-pt.bib?raw";
+import bibEn from "../data/bibliography/publicacoes-en.bib?raw";
+
+interface Props {
+  lingua: Lingua;
+}
+const { lingua } = Astro.props;
+const secoes = publicacoesPorCategoria(lingua === "pt" ? bibPt : bibEn, lingua);
+// Dados estruturados: a página como coleção dos trabalhos, cada um com autores, data, veículo e DOI.
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  name: lingua === "pt" ? "Publicações" : "Publications",
+  url: new URL(lingua === "pt" ? "/publications/" : "/en/publications/", SITE.url).href,
+  about: { "@type": "Person", name: SITE.nome, url: SITE.url },
+  hasPart: secoes.flatMap(({ itens }) => itens.map((p) => p.jsonLd)),
+};
+const textos = {
+  pt: {
+    titulo: "Publicações",
+    indice: "Seções da página",
+    descricao:
+      "Artigos, preprints e relatórios de Bruno da Cunha de Oliveira sobre judicialização da saúde, NatJus, STF e pesquisa empírica em direito, com PDFs e resumos.",
+  },
+  en: {
+    titulo: "Publications",
+    indice: "Page sections",
+    descricao:
+      "Articles, preprints and reports by Bruno da Cunha de Oliveira on health litigation, NatJus, the Brazilian Supreme Court and empirical legal research, with PDFs and abstracts.",
+  },
+}[lingua];
+---
+
+<Base
+  lingua={lingua}
+  outraVersao={lingua === "pt" ? "/en/publications/" : "/publications/"}
+  titulo={textos.titulo}
+  descricao={textos.descricao}
+  jsonLd={jsonLd}
+>
+  <h1 class="titulo-pagina">{textos.titulo}</h1>
+  <nav aria-label={textos.indice} class="mb-2 font-sans text-interface">
+    <ul class="m-0 flex list-none flex-wrap gap-x-5 gap-y-1 p-0">
+      {secoes.map(({ categoria, titulo, itens }) => (
+        <li>
+          <a href={`#${categoria}`}>{titulo}</a> <span class="text-texto-claro">({itens.length})</span>
+        </li>
+      ))}
+    </ul>
+  </nav>
+  {secoes.map(({ categoria, titulo, itens }, s) => (
+    <section aria-labelledby={categoria}>
+      <h2 id={categoria} class="mt-10 mb-6 scroll-mt-20 border-t border-divisoria pt-4 text-h2 font-medium">
+        {titulo}
+      </h2>
+      <ListaPublicacoes itens={itens} lingua={lingua} primeiraCapaJa={s === 0} />
+    </section>
+  ))}
+</Base>
+
+<script>
+  // Botões ABS e BIB: abrem e fecham o painel logo abaixo (aria-hidden controla a transição no CSS;
+  // inert tira do Tab os botões de um painel fechado).
+  for (const botao of document.querySelectorAll<HTMLButtonElement>("button[data-painel]")) {
+    botao.addEventListener("click", () => {
+      const aberto = botao.getAttribute("aria-expanded") !== "true";
+      const painel = document.getElementById(botao.getAttribute("aria-controls")!);
+      botao.setAttribute("aria-expanded", String(aberto));
+      painel?.setAttribute("aria-hidden", String(!aberto));
+      painel?.toggleAttribute("inert", !aberto);
+    });
+  }
+
+  // Copiar o BibTeX: o rótulo vira "✓" por um instante.
+  for (const botao of document.querySelectorAll<HTMLButtonElement>("button[data-copiar]")) {
+    botao.addEventListener("click", async () => {
+      const texto = document.getElementById(botao.dataset.copiar!)?.querySelector("code")?.textContent ?? "";
+      await navigator.clipboard.writeText(texto);
+      const rotulo = botao.textContent;
+      botao.textContent = "✓";
+      setTimeout(() => (botao.textContent = rotulo), 1500);
+    });
+  }
+
+  // Capas ampliáveis com medium-zoom, baixado só no primeiro clique numa capa (nada de JavaScript a
+  // mais no carregamento). A cor do fundo vem do CSS (.medium-zoom-overlay em global.css).
+  let zoom: Promise<import("medium-zoom").Zoom> | undefined;
+  document.addEventListener("click", async (evento) => {
+    const capa = (evento.target as Element).closest<HTMLImageElement>("img[data-zoomable]");
+    if (!capa) return;
+    zoom ??= import("medium-zoom").then(({ default: mediumZoom }) => mediumZoom("[data-zoomable]"));
+    (await zoom).open({ target: capa });
+  });
+</script>

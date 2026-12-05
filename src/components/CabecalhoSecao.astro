@@ -1,0 +1,12 @@
+---
+// Título grande e centralizado na cor do tema, como o "Blog" do al-folio, com linha embaixo.
+interface Props {
+  titulo: string;
+}
+const { titulo } = Astro.props;
+---
+
+<div class="border-b border-divisoria pt-8 pb-12 text-center">
+  <h1 class="mb-2 text-titulo-secao font-medium max-sm:text-titulo-secao-celular">{titulo}</h1>
+  <slot />
+</div>
