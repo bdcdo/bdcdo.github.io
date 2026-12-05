@@ -117,7 +117,7 @@ async function capa(nome?: string) {
               </div>
             )}
             <div id={idBib} class="painel-publicacao relative" aria-hidden="true" inert>
-              <pre class="m-0 p-[10px] pr-20 text-xs leading-[1.5] break-words whitespace-pre-wrap"><code>{p.bibtex}</code></pre>
+              <pre class="m-0 p-[10px] pr-20 text-codigo break-words whitespace-pre-wrap"><code>{p.bibtex}</code></pre>
               <button type="button" class="botao-publicacao absolute top-2 right-2 bg-fundo!" data-copiar={idBib}>
                 {lingua === "pt" ? "Copiar" : "Copy"}
               </button>

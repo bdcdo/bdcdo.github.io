@@ -1,30 +1,30 @@
 ---
-// Ano e tags de um post (ícone de calendário, ano · #tag · #tag), na lista e na página do post.
+// Tags de um post (#tag · #tag), na lista e na página do post. A data já aparece por extenso
+// logo acima, então o ano não se repete aqui. Sem tags, não mostra nada.
 import Icone from "./Icone";
-import { calendar, hashtag } from "../lib/icones";
+import { hashtag } from "../lib/icones";
 import { urlTag } from "../lib/conteudo";
 import type { Lingua } from "../lib/site";
 
 interface Props {
-  data: Date;
   tags: string[];
   /** Língua do post (as tags de cada língua têm páginas próprias). */
   lingua: Lingua;
   class?: string;
 }
-const { data, tags, lingua, class: classe } = Astro.props;
+const { tags, lingua, class: classe } = Astro.props;
 ---
 
-<p class:list={["pt-1 font-sans text-meta text-texto-claro", classe]}>
-  <Icone icone={calendar} class="mr-1 text-[0.875em]" />
-  {data.getUTCFullYear()}
-  {tags.map((t) => (
-    <>
-      <span class="mx-2">&middot;</span>
-      <a href={urlTag(t, lingua)} class="text-texto-claro hover:text-tema">
-        <Icone icone={hashtag} class="mr-0.5 text-[0.875em]" />
-        {t}
-      </a>
-    </>
-  ))}
-</p>
+{tags.length > 0 && (
+  <p class:list={["pt-1 font-sans text-meta text-texto-claro", classe]}>
+    {tags.map((t, i) => (
+      <>
+        {i > 0 && <span class="mx-2">&middot;</span>}
+        <a href={urlTag(t, lingua)} class="text-texto-claro hover:text-tema">
+          <Icone icone={hashtag} class="mr-0.5 text-[0.875em]" />
+          {t}
+        </a>
+      </>
+    ))}
+  </p>
+)}

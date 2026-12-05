@@ -48,9 +48,10 @@
   --text-codigo: 0.875rem;
   --text-codigo--line-height: 1.6;
 
-  --text-h4: 1.125rem;
+  --text-h4: 1.125rem; /* mesmo tamanho do corpo, separado pelo peso */
+  --text-h4--font-weight: 600;
   --text-h4--line-height: 1.25;
-  --text-h3: 1.25rem;
+  --text-h3: 1.375rem; /* também o nome no menu */
   --text-h3--line-height: 1.25;
   --text-h2: 1.5625rem; /* seções, título dos posts na lista */
   --text-h2--line-height: 1.2;
@@ -59,10 +60,7 @@
   --text-titulo: 2.5rem; /* título de página e de post */
   --text-titulo--line-height: 1.1;
   --text-titulo--letter-spacing: -0.015em;
-  --text-titulo-secao: 3.5rem; /* "Blog", "Hobbies" */
-  --text-titulo-secao--line-height: 1.1;
-  --text-titulo-secao--letter-spacing: -0.02em;
-  --text-titulo-secao-celular: 2.75rem;
+  --text-titulo-celular: 2rem; /* abaixo de 576 px */
 
   --container-leitura: 50rem; /* linha de posts e resenhas: média de 88,8 caracteres por linha da Literata a 18 px (medida no post do blog, 12/2026) */
   --container-post: 68rem; /* páginas de post: texto, vão e coluna das notas */
@@ -493,4 +491,7 @@ progress.progresso {
   @apply text-titulo;
   font-weight: 500;
   text-wrap: balance;
+  @media (max-width: 575px) {
+    font-size: var(--text-titulo-celular);
+  }
 }
