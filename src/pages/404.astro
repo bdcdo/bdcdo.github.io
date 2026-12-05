@@ -1,0 +1,18 @@
+---
+// Página de erro (a mesma para as duas línguas): avisa e volta para a página inicial em 3 segundos.
+import Base from "../layouts/Base.astro";
+---
+
+<Base titulo="Página não encontrada · Page not found" descricao="Parece que houve um engano. Não existe nada aqui." semIndice>
+  <meta http-equiv="refresh" content="3; url=/" slot="head" />
+  <h1 class="titulo-pagina">Página não encontrada</h1>
+  <p>
+    Parece que houve um engano. Não existe nada aqui. Você vai voltar para a <a href="/">página inicial</a> em 3 segundos.
+  </p>
+  <h2 lang="en" class="mt-10 mb-2 text-h2">
+    Page not found
+  </h2>
+  <p lang="en">
+    Looks like there has been a mistake. Nothing exists here. You will be redirected to the <a href="/en/">home page</a> within 3 seconds.
+  </p>
+</Base>

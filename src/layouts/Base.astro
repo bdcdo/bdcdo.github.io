@@ -1,0 +1,203 @@
+---
+// Moldura de todas as páginas: <head> com metadados e Open Graph, barra de navegação fixa,
+// barra de progresso da rolagem, conteúdo centralizado (1080 px) e botão de voltar ao topo.
+import "../styles/global.css";
+import { Font } from "astro:assets";
+import Navegacao from "../components/Navegacao.astro";
+import { resenhas } from "../lib/conteudo";
+import { MENU, SITE, TEXTOS, type Lingua } from "../lib/site";
+
+interface Props {
+  lingua?: Lingua;
+  /** Endereço desta mesma página na outra língua (gera o hreflang e o link EN/PT do menu). */
+  outraVersao?: string;
+  titulo?: string;
+  descricao?: string;
+  imagem?: string;
+  tipoOg?: "website" | "article";
+  jsonLd?: object;
+  semIndice?: boolean;
+  /** Página de leitura (post, resenha): área mais larga, para o texto e as notas na margem. */
+  larga?: boolean;
+}
+
+const { lingua = "pt", outraVersao, titulo, imagem = SITE.ogImagem, tipoOg = "website", jsonLd, semIndice = false, larga = false } = Astro.props;
+const textos = TEXTOS[lingua];
+const descricao = Astro.props.descricao ?? textos.descricao;
+const tituloCompleto = titulo ? `${titulo} | ${SITE.nome}` : `${SITE.nome} | ${textos.chamada}`;
+const outra: Lingua = lingua === "pt" ? "en" : "pt";
+const versoes = outraVersao ? { [lingua]: Astro.url.pathname, [outra]: outraVersao } : undefined;
+const canonico = new URL(Astro.url.pathname, SITE.url).href;
+const imagemAbs = new URL(imagem, SITE.url).href;
+const atual = Astro.url.pathname;
+
+// "Hobbies" só entra no menu depois da primeira resenha publicada.
+const temResenhas = (await resenhas()).length > 0;
+const menu = MENU[lingua].filter((item) => item.href !== "/hobbies/" || temResenhas);
+const favicon = `data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>${SITE.favicon}</text></svg>`;
+---
+
+<!doctype html>
+<html lang={textos.htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tituloCompleto}</title>
+    <meta name="author" content={SITE.nome} />
+    <meta name="description" content={descricao} />
+    {/* Fora das páginas sem índice, o Google pode mostrar as imagens grandes na busca e no Discover. */}
+    <meta name="robots" content={semIndice ? "noindex" : "max-image-preview:large"} />
+    <link rel="canonical" href={canonico} />
+    {versoes && (
+      <>
+        <link rel="alternate" hreflang="pt-BR" href={new URL(versoes.pt, SITE.url).href} />
+        <link rel="alternate" hreflang="en" href={new URL(versoes.en, SITE.url).href} />
+        {/* Quem não lê nem português nem inglês cai na versão em inglês, como o Google recomenda. */}
+        <link rel="alternate" hreflang="x-default" href={new URL(versoes.en, SITE.url).href} />
+      </>
+    )}
+    <link rel="icon" href={favicon} />
+    <link rel="alternate" type="application/rss+xml" title={`Blog | ${SITE.nome}`} href={lingua === "pt" ? "/feed.xml" : "/en/feed.xml"} />
+    <Font cssVariable="--fonte-texto" preload={[{ style: "normal" }]} />
+    <Font cssVariable="--fonte-interface" preload={[{ style: "normal" }]} />
+
+    <meta property="og:site_name" content={SITE.nome} />
+    <meta property="og:type" content={tipoOg} />
+    <meta property="og:title" content={tituloCompleto} />
+    <meta property="og:url" content={canonico} />
+    <meta property="og:description" content={descricao} />
+    <meta property="og:image" content={imagemAbs} />
+    <meta property="og:locale" content={textos.ogLocale} />
+    {versoes && <meta property="og:locale:alternate" content={TEXTOS[outra].ogLocale} />}
+    <meta name="twitter:card" content={Astro.props.imagem ? "summary_large_image" : "summary"} />
+    <meta name="twitter:title" content={tituloCompleto} />
+    <meta name="twitter:description" content={descricao} />
+    <meta name="twitter:image" content={imagemAbs} />
+    <slot name="head" />
+    <!-- Navegação rápida nos navegadores com Speculation Rules (Chrome, Edge): o HTML das páginas do
+         menu é baixado assim que a página fica ociosa (são poucos KB, e o navegador pula isso no modo
+         de economia de dados), e a página do link sob o mouse ou o dedo é pré-renderizada. -->
+    <script
+      type="speculationrules"
+      is:inline
+      set:html={JSON.stringify({
+        prefetch: [{ urls: menu.map((i) => i.href).filter((h) => h !== atual), eagerness: "eager" }],
+        // Só páginas do site: PDFs e outros arquivos em /assets/ ficam de fora.
+        prerender: [{ where: { and: [{ href_matches: "/*" }, { not: { href_matches: "/assets/*" } }] }, eagerness: "moderate" }],
+      })}
+    />
+    {jsonLd && <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />}
+
+    <!-- Antes da primeira pintura: tema guardado (ou o do sistema). -->
+    <script is:inline>
+      (function () {
+        var h = document.documentElement;
+        // Com o armazenamento bloqueado (Safari, cookies desligados), localStorage lança erro.
+        var ajuste = "system";
+        try {
+          ajuste = localStorage.getItem("theme") || "system";
+        } catch (e) {}
+        var escuro = ajuste === "dark" || (ajuste === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+        h.dataset.themeSetting = ajuste;
+        h.dataset.theme = escuro ? "dark" : "light";
+      })();
+    </script>
+  </head>
+  <body class="pt-menu">
+    <header>
+      <nav
+        class="fixed inset-x-0 top-0 z-20 flex min-h-menu items-center border-b border-divisoria bg-fundo px-4 py-2 font-sans text-interface opacity-95 [view-transition-name:menu]"
+        aria-label="Principal"
+      >
+        <Navegacao
+          itens={menu}
+          atual={atual}
+          nome={SITE.nome}
+          inicio={MENU[lingua][0].href}
+          mostraNome={atual !== MENU[lingua][0].href}
+          rotuloTema={textos.rotuloTema}
+          outraLingua={outraVersao ? { href: outraVersao, hreflang: TEXTOS[outra].htmlLang, ...textos.outraLingua } : undefined}
+        />
+        {/* Colada embaixo do menu, qualquer que seja a altura dele (o menu do celular aberto é mais alto). */}
+        <progress id="progresso" class="progresso absolute top-full left-0 h-[2px] w-full" value="0" max="1" aria-hidden="true"></progress>
+      </nav>
+    </header>
+    <main class:list={["mx-auto mt-12 mb-12 px-margem", larga ? "max-w-post" : "max-w-site"]}>
+      <slot />
+    </main>
+    <button
+      type="button"
+      id="voltar-topo"
+      aria-label={textos.voltarAoTopo}
+      title={textos.voltarAoTopo}
+      tabindex="-1"
+      class="pointer-events-none fixed right-[30px] bottom-[30px] z-10 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-0 bg-topo-fundo text-topo-texto opacity-0 transition-opacity duration-300 data-[visivel]:pointer-events-auto data-[visivel]:opacity-100"
+    >
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="fill-current">
+        <path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z"></path>
+      </svg>
+    </button>
+
+    <!-- Menu do celular, botão de tema, barra de progresso e voltar ao topo, sem framework: este
+         script vai embutido na página, roda uma vez e não baixa nada. -->
+    <script is:inline>
+      (function () {
+        var h = document.documentElement;
+
+        var botaoMenu = document.getElementById("botao-menu");
+        var menu = document.getElementById("menu-principal");
+        botaoMenu.addEventListener("click", function () {
+          var aberto = botaoMenu.getAttribute("aria-expanded") !== "true";
+          botaoMenu.setAttribute("aria-expanded", String(aberto));
+          menu.toggleAttribute("data-aberto", aberto);
+        });
+
+        var proximo = { system: "light", light: "dark", dark: "system" };
+        var escuroNoSistema = matchMedia("(prefers-color-scheme: dark)");
+        function aplicaTema(ajuste) {
+          h.classList.add("transicao-tema");
+          setTimeout(function () {
+            h.classList.remove("transicao-tema");
+          }, 750);
+          h.dataset.themeSetting = ajuste;
+          h.dataset.theme = ajuste === "system" ? (escuroNoSistema.matches ? "dark" : "light") : ajuste;
+        }
+        document.getElementById("botao-tema").addEventListener("click", function () {
+          var novo = proximo[h.dataset.themeSetting || "system"];
+          try {
+            localStorage.setItem("theme", novo);
+          } catch (e) {} // armazenamento bloqueado: o tema muda só nesta página
+          aplicaTema(novo);
+        });
+        escuroNoSistema.addEventListener("change", function () {
+          if ((h.dataset.themeSetting || "system") === "system") aplicaTema("system");
+        });
+
+        // Um ouvinte de rolagem, limitado a um quadro de animação por vez.
+        var barra = document.getElementById("progresso");
+        var topo = document.getElementById("voltar-topo");
+        var pendente = false;
+        function atualiza() {
+          pendente = false;
+          barra.max = Math.max(1, h.scrollHeight - innerHeight);
+          barra.value = scrollY;
+          var visivel = scrollY > 1;
+          topo.toggleAttribute("data-visivel", visivel);
+          topo.tabIndex = visivel ? 0 : -1;
+        }
+        function agenda() {
+          if (!pendente) {
+            pendente = true;
+            requestAnimationFrame(atualiza);
+          }
+        }
+        addEventListener("scroll", agenda, { passive: true });
+        addEventListener("resize", agenda);
+        atualiza();
+        topo.addEventListener("click", function () {
+          scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+        });
+      })();
+    </script>
+  </body>
+</html>

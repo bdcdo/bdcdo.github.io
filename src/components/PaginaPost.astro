@@ -1,0 +1,94 @@
+---
+import NotasNaMargem from "./NotasNaMargem.astro";
+// Página de um post, original (/blog/<pasta>/) ou tradução (/en/blog/<pasta>/): título, data, tags e o
+// texto (Markdown ou MDX, com componentes interativos). Com tradução, as duas versões apontam uma para a
+// outra (hreflang e link EN/PT do menu).
+import { getImage } from "astro:assets";
+import { render } from "astro:content";
+import Base from "../layouts/Base.astro";
+import LinhaTags from "./LinhaTags.astro";
+import { dataPorExtenso, linguaPost, traducao, urlPost, type Post } from "../lib/conteudo";
+import { SITE, TEXTOS } from "../lib/site";
+
+interface Props {
+  post: Post;
+}
+const { post } = Astro.props;
+const lingua = linguaPost(post);
+const textos = TEXTOS[lingua].blog;
+const { titulo, subtitulo, data, atualizado, tags, capa, publicadoOriginalmente } = post.data;
+const { Content } = await render(post);
+const imagemOg = capa ? (await getImage({ src: capa, width: 1200, format: "jpg" })).src : undefined;
+const outraVersao = await traducao(post);
+const endereco = new URL(urlPost(post), SITE.url).href;
+const publicado = data.toISOString();
+const modificado = (atualizado ?? data).toISOString();
+// Dados estruturados do post (schema.org BlogPosting), como o Google recomenda para artigos: título,
+// datas, autor (o mesmo Person da página inicial) e imagem.
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "@id": `${endereco}#post`,
+  mainEntityOfPage: endereco,
+  url: endereco,
+  headline: titulo,
+  ...(subtitulo && { description: subtitulo }),
+  inLanguage: TEXTOS[lingua].htmlLang,
+  datePublished: publicado,
+  dateModified: modificado,
+  ...(imagemOg && { image: new URL(imagemOg, SITE.url).href }),
+  ...(tags.length > 0 && { keywords: tags.join(", ") }),
+  author: { "@type": "Person", "@id": `${SITE.url}/#person`, name: SITE.nome, url: `${SITE.url}/` },
+  publisher: { "@id": `${SITE.url}/#person` },
+  ...(outraVersao && { workTranslation: new URL(urlPost(outraVersao), SITE.url).href }),
+};
+---
+
+<Base
+  lingua={lingua}
+  outraVersao={outraVersao && urlPost(outraVersao)}
+  titulo={titulo}
+  descricao={subtitulo ?? titulo}
+  imagem={imagemOg}
+  tipoOg="article"
+  jsonLd={jsonLd}
+  larga
+>
+  <Fragment slot="head">
+    <meta property="article:published_time" content={publicado} />
+    <meta property="article:modified_time" content={modificado} />
+    <meta property="article:author" content={`${SITE.url}/`} />
+    {tags.map((t) => (
+      <meta property="article:tag" content={t} />
+    ))}
+  </Fragment>
+  <article lang={TEXTOS[lingua].htmlLang}>
+    <header class="grade-leitura mb-8">
+      <div class="border-b border-divisoria pb-6">
+        <h1 class="titulo-pagina">{titulo}</h1>
+        {subtitulo && <p class="mb-2 text-texto-claro">{subtitulo}</p>}
+        <p class="font-sans text-meta text-texto-claro">
+          {textos.publicadoEm} {dataPorExtenso(data, lingua)}
+          {atualizado && (
+            <>
+              <span class="mx-2">&middot;</span> {textos.atualizadoEm} {dataPorExtenso(atualizado, lingua)}
+            </>
+          )}
+        </p>
+        <LinhaTags tags={tags} lingua={lingua} />
+      </div>
+    </header>
+    <div class="prosa texto-longo">
+      {publicadoOriginalmente && (
+        <p>
+          <em>
+            {textos.publicadoOriginalmente}{" "}
+            {publicadoOriginalmente.url ? <a href={publicadoOriginalmente.url}>{publicadoOriginalmente.veiculo}</a> : publicadoOriginalmente.veiculo}.
+          </em>
+        </p>
+      )}
+      <Content />
+    </div>
+    <NotasNaMargem />
+  </article>
+</Base>

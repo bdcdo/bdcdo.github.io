@@ -1,43 +1,33 @@
 name: Check for broken links
 
+# Confere os links internos do site gerado (offline). Links externos não entram: revistas e
+# jornais costumam bloquear robôs, e o resultado oscilaria.
 on:
   push:
     branches:
       - master
-      - main
-    paths:
-      - "assets/**"
-      - "**.html"
-      - "**.js"
-      - "**.liquid"
-      - "**/*.md"
-      - "**.yml"
-      - "!.github/workflows/axe.yml"
-      - "!.github/workflows/prettier.yml"
   pull_request:
     branches:
       - master
-      - main
-    paths:
-      - "assets/**"
-      - "**.html"
-      - "**.js"
-      - "**.liquid"
-      - "**/*.md"
-      - "**.yml"
-      - "!.github/workflows/axe.yml"
-      - "!.github/workflows/prettier.yml"
 
 jobs:
   link-checker:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Link Checker 🔗
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci && npm run build
+      - name: Links internos 🔗
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
           fail: true
-          # removed md files that include liquid tags
-          # o Substack responde 403 a robôs, e o lychee deixou de aceitar 403 por padrão depois da 0.14
-          args: --user-agent 'curl/7.54' --exclude '^https://brunodcdo\.substack\.com' --exclude-path README.md --exclude-path _pages/404.md --exclude-path _pages/blog.md --exclude-path _posts/2018-12-22-distill.md --exclude-path _posts/2023-04-24-videos.md --verbose --no-progress './**/*.md' './**/*.html'
+          args: >-
+            --offline
+            --root-dir '${{ github.workspace }}/dist'
+            --index-files index.html
+            --verbose
+            --no-progress
+            'dist/**/*.html'

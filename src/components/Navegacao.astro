@@ -1,0 +1,93 @@
+---
+// Barra de navegação fixa no topo: nome (fora da página inicial), links, troca de língua (quando a
+// página existe nas duas), botão de tema e, em tela estreita, o menu sanduíche que abre os links
+// embaixo. HTML pronto do build, sem framework: o comportamento fica no script de Base.astro.
+import Icone from "./Icone";
+import { moonFilled, sunFilled, sunMoon } from "../lib/icones";
+import type { ItemMenu } from "../lib/site";
+
+interface Props {
+  itens: ItemMenu[];
+  atual: string;
+  nome: string;
+  /** Página inicial na língua da página ("/" ou "/en/"). */
+  inicio: string;
+  mostraNome: boolean;
+  /** Link para a mesma página na outra língua, quando ela existe. */
+  outraLingua?: { href: string; hreflang: string; rotulo: string; titulo: string };
+  rotuloTema: string;
+}
+
+const { itens, atual, nome, inicio, mostraNome, outraLingua, rotuloTema } = Astro.props;
+const ativo = (href: string) => (href === inicio ? atual === inicio : atual.startsWith(href));
+---
+
+<div class="mx-auto flex w-full max-w-site flex-wrap items-center px-margem">
+  {mostraNome && (
+    <a href={inicio} class="py-[5px] font-serif text-h3 font-medium max-sm:text-h4 text-texto hover:no-underline">
+      {nome}
+    </a>
+  )}
+  <button
+    type="button"
+    id="botao-menu"
+    class="group ml-auto flex cursor-pointer flex-col justify-center px-3 py-1 sm:hidden"
+    aria-controls="menu-principal"
+    aria-expanded="false"
+    aria-label="Menu"
+  >
+    <span class="mb-1 block h-[2px] w-[22px] rounded-[1px] bg-texto transition-all duration-200 group-aria-expanded:translate-y-[6px] group-aria-expanded:rotate-45"></span>
+    <span class="mb-1 block h-[2px] w-[22px] rounded-[1px] bg-texto transition-all duration-200 group-aria-expanded:opacity-0"></span>
+    <span class="block h-[2px] w-[22px] rounded-[1px] bg-texto transition-all duration-200 group-aria-expanded:-translate-y-[6px] group-aria-expanded:-rotate-45"></span>
+  </button>
+  <ul
+    id="menu-principal"
+    class="hidden w-full flex-col items-end text-right data-[aberto]:flex sm:ml-auto sm:flex sm:w-auto sm:flex-row sm:items-center"
+  >
+    {itens.map((item) => (
+      <li>
+        <a
+          href={item.href}
+          aria-current={ativo(item.href) ? "page" : undefined}
+          class:list={["block p-2 text-texto hover:text-tema hover:no-underline", ativo(item.href) && "font-semibold"]}
+        >
+          {item.rotulo}
+        </a>
+      </li>
+    ))}
+    {outraLingua && (
+      <li>
+        <a
+          href={outraLingua.href}
+          hreflang={outraLingua.hreflang}
+          lang={outraLingua.hreflang}
+          title={outraLingua.titulo}
+          aria-label={outraLingua.titulo}
+          class="block p-2 text-rotulo font-semibold text-texto-claro hover:text-tema hover:no-underline"
+        >
+          {outraLingua.rotulo}
+        </a>
+      </li>
+    )}
+    <li class="flex">
+      <!-- O ícone visível acompanha html[data-theme-setting], que o script do <head> já define. -->
+      <button
+        type="button"
+        id="botao-tema"
+        class="cursor-pointer border-0 bg-transparent p-0 pt-[3px] pl-[10px] leading-6 text-texto hover:text-tema"
+        title={rotuloTema}
+        aria-label={rotuloTema}
+      >
+        <span class="icone-tema" data-ajuste="system">
+          <Icone icone={sunMoon} />
+        </span>
+        <span class="icone-tema" data-ajuste="light">
+          <Icone icone={sunFilled} />
+        </span>
+        <span class="icone-tema" data-ajuste="dark">
+          <Icone icone={moonFilled} />
+        </span>
+      </button>
+    </li>
+  </ul>
+</div>

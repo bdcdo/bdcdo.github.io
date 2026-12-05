@@ -1,0 +1,580 @@
+@import "tailwindcss";
+
+/* Tema escuro escolhido pelo botão (html[data-theme="dark"]), não só pela preferência do sistema. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Identidade a partir do template Typst neutro (typst-templates/slides/neutro): fundo branco, texto
+   em preto e cinza e o azul da paleta de Okabe e Ito como único acento. Literata no texto e nos
+   títulos; Schibsted Grotesk na interface (classe font-sans). As famílias vêm do <Font> do Astro. */
+@theme inline {
+  --font-serif: var(--fonte-texto);
+  --font-sans: var(--fonte-interface);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --color-fundo: var(--fundo);
+  --color-texto: var(--texto);
+  --color-texto-claro: var(--texto-claro);
+  --color-tema: var(--tema);
+  --color-tema-forte: var(--tema-forte);
+  --color-divisoria: var(--divisoria);
+  --color-codigo: var(--codigo);
+  --color-topo-fundo: var(--topo-fundo);
+  --color-topo-texto: var(--topo-texto);
+  --container-site: 1080px;
+  /* Espaços que se repetem no site: viram px-margem, -mx-margem, pt-menu, min-h-menu... */
+  --spacing-margem: 15px; /* margem lateral do conteúdo e das colunas */
+  --spacing-menu: 3.5rem; /* altura do menu fixo; o corpo começa logo abaixo dele */
+}
+
+/* Escala tipográfica: todo tamanho de letra do site sai daqui. Cada --text-x vira a classe text-x do
+   Tailwind, já com a entrelinha (--line-height) e o espaçamento entre letras (--letter-spacing).
+   Corpo de 18 px com entrelinha de 155%; no celular, 17 px com 150%. A Literata tem a letra minúscula alta
+   (altura-x de 0,51 do corpo), então 18 px dela parecem 20 px de uma serifa comum: os tamanhos em
+   serifa são 10% menores do que seriam com a Newsreader, usada até 12/2026. Serifa (Literata) no
+   texto; sans (Schibsted Grotesk) na interface. */
+@theme {
+  --text-corpo: 1.125rem; /* 18 px: texto corrido do site inteiro */
+  --text-corpo--line-height: 1.55; /* linha de ~90 caracteres e minúscula alta pedem mais ar */
+  --text-corpo-celular: 1.0625rem; /* 17 px, abaixo de 576 px de largura */
+  --text-corpo-celular--line-height: 1.5;
+  --text-detalhe: 0.9375rem; /* 15 px, serifa: autores, veículo, resumo, notas de rodapé */
+  --text-detalhe--line-height: 1.5;
+  --text-interface: 0.9375rem; /* 15 px, sans: barra fixa, índice, tabelas */
+  --text-interface--line-height: 1.5;
+  --text-meta: 0.875rem; /* 14 px, sans: datas, tags, legendas */
+  --text-meta--line-height: 1.5;
+  --text-rotulo: 0.8125rem; /* 13 px, sans em caixa alta: menu, "Notas" */
+  --text-rotulo--line-height: 1.5;
+  --text-rotulo--letter-spacing: 0.06em;
+  --text-botao: 0.75rem; /* 12 px: botões das publicações (ABS, PDF...) */
+  --text-botao--line-height: 1.5;
+  --text-botao--letter-spacing: 0.04em;
+  --text-codigo: 0.875rem;
+  --text-codigo--line-height: 1.6;
+
+  --text-h4: 1.125rem; /* mesmo tamanho do corpo, separado pelo peso */
+  --text-h4--font-weight: 600;
+  --text-h4--line-height: 1.25;
+  --text-h3: 1.375rem; /* também o nome no menu */
+  --text-h3--line-height: 1.25;
+  --text-h2: 1.5625rem; /* seções, título dos posts na lista */
+  --text-h2--line-height: 1.2;
+  --text-h1: 2.25rem; /* h1 dentro do texto */
+  --text-h1--line-height: 1.2;
+  --text-titulo: 2.5rem; /* título de página e de post */
+  --text-titulo--line-height: 1.1;
+  --text-titulo--letter-spacing: -0.015em;
+  --text-titulo-celular: 2rem; /* abaixo de 576 px */
+
+  --container-leitura: 50rem; /* linha de posts e resenhas: média de 88,8 caracteres por linha da Literata a 18 px (medida no post do blog, 12/2026) */
+  --container-post: 68rem; /* páginas de post: texto, vão e coluna das notas */
+  --largura-notas: 14rem; /* coluna das notas na margem */
+  --vao-notas: 2rem;
+}
+
+/* Contraste (WCAG) calculado sobre o fundo de cada tema e sobre a linha zebrada das tabelas:
+   claro: texto 17,4:1; texto-claro 8,9:1; azul 5,2:1 (4,8:1 na zebra); azul do hover 7,4:1.
+   escuro: texto 15,0:1; texto-claro 8,1:1; azul celeste 8,0:1 (7,2:1 na zebra); hover 10,2:1.
+   Links no meio do texto são sublinhados, porque a cor sozinha não os separa do texto. */
+:root {
+  --fundo: #ffffff;
+  --texto: #1a1a1a; /* tinta */
+  --texto-claro: #4a4a4a; /* tinta-suave */
+  --tema: #0072b2; /* azul de Okabe e Ito */
+  --tema-forte: #005a8c;
+  --divisoria: #e5e5e5;
+  --fio: #1a1a1a; /* fios das tabelas, como no template */
+  --zebra: #f5f5f5;
+  --codigo: #f0f0f0;
+  --topo-fundo: rgba(26, 26, 26, 0.55);
+  --topo-texto: #ffffff;
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  --fundo: #121417;
+  --texto: #e8e8e6;
+  --texto-claro: #a8acb3;
+  --tema: #56b4e9; /* celeste de Okabe e Ito */
+  --tema-forte: #8cc8f0;
+  --divisoria: #2a2e34;
+  --fio: #a8acb3;
+  --zebra: #1b1e23;
+  --codigo: #1b2129;
+  --topo-fundo: rgba(232, 232, 230, 0.6);
+  --topo-texto: #121417;
+  color-scheme: dark;
+}
+
+/* Troca de tema com transição suave (classe posta por 750 ms pelo botão), só para quem não pediu ao
+   sistema menos movimento. */
+@media (prefers-reduced-motion: no-preference) {
+  html.transicao-tema,
+  html.transicao-tema *,
+  html.transicao-tema *::before,
+  html.transicao-tema *::after {
+    transition: all 750ms !important;
+  }
+
+  /* Transição entre páginas (Chrome, Edge e Safari; nos outros, a troca é a de sempre): a página nova
+     surge num esmaecido curto, e o menu, com nome próprio na transição, fica parado. Sem JavaScript. */
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 180ms;
+  }
+}
+
+/* Links para âncoras (notas, seções) param abaixo do menu fixo, e não escondidos atrás dele. */
+html {
+  scroll-padding-top: calc(var(--spacing-menu) + 1rem);
+}
+
+@layer base {
+  body {
+    @apply bg-fundo text-texto font-serif;
+    font-size: var(--text-corpo);
+    line-height: var(--text-corpo--line-height);
+    font-weight: 400;
+    font-optical-sizing: auto;
+    font-kerning: normal;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    @media (max-width: 575px) {
+      font-size: var(--text-corpo-celular);
+      line-height: var(--text-corpo-celular--line-height);
+    }
+  }
+
+  a {
+    @apply text-tema hover:text-tema-forte hover:underline;
+  }
+
+  /* Foco visível igual em todo o site, só para quem navega pelo teclado (não aparece no clique). */
+  :focus-visible {
+    outline: 2px solid var(--tema);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  strong,
+  b {
+    font-weight: 600;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  hr {
+    @apply border-divisoria my-4 border-t;
+  }
+}
+
+/* Texto corrido de páginas e posts. */
+@layer components {
+  .prosa {
+    & p,
+    & ul,
+    & ol,
+    & dl,
+    & table,
+    & pre,
+    & figure {
+      margin-bottom: 1rem;
+    }
+    & h1,
+    & h2,
+    & h3,
+    & h4,
+    & h5,
+    & h6 {
+      font-weight: 500;
+      line-height: 1.2;
+      margin-bottom: 0.5rem;
+    }
+    & h1 {
+      @apply text-h1;
+    }
+    & h2 {
+      @apply text-h2;
+    }
+    & h3 {
+      @apply text-h3;
+    }
+    & h4 {
+      @apply text-h4;
+    }
+    & h5,
+    & h6 {
+      @apply text-detalhe;
+    }
+    & :is(h2, h3, h4, h5, h6):not(:first-child) {
+      margin-top: 2rem;
+    }
+    & ul,
+    & ol {
+      padding-left: 1.75em;
+    }
+    & ul {
+      list-style: disc;
+    }
+    & ol {
+      list-style: decimal;
+    }
+    & li::marker {
+      color: var(--tema);
+    }
+    & li > p {
+      margin-bottom: 0.25rem;
+    }
+    /* Links no meio do texto ficam sublinhados: a cor sozinha não basta (WCAG 1.4.1). */
+    & a {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.15em;
+    }
+    & blockquote {
+      @apply border-tema bg-codigo my-[1.5em] border-l-[3px] px-[1.25em] py-[1em];
+      & p:last-child {
+        margin-bottom: 0;
+      }
+    }
+    & code {
+      @apply bg-codigo text-texto rounded-[3px] px-[0.3em] py-[0.1em] font-mono text-[0.85em];
+    }
+    & pre {
+      @apply bg-codigo text-texto text-codigo overflow-x-auto rounded-md px-4 py-3 font-mono;
+      & code {
+        @apply bg-transparent p-0 text-inherit;
+        font-size: inherit;
+      }
+    }
+    & img {
+      max-width: 100%;
+      height: auto;
+    }
+    & figure img {
+      @apply sombra-1 rounded;
+    }
+    & figcaption {
+      @apply text-texto-claro text-meta mt-3 text-center font-sans;
+    }
+    /* Tabelas no estilo do template Typst neutro: fio grosso sobre o cabeçalho e fio médio sob ele,
+       cabeçalho em negrito, corpo zebrado, sem bordas verticais, algarismos de largura fixa e a fonte
+       da interface. Em tela estreita, a tabela rola na horizontal em vez de espremer as colunas. */
+    & table {
+      display: block;
+      width: max-content;
+      max-width: 100%;
+      overflow-x: auto;
+      border-collapse: collapse;
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      & th,
+      & td {
+        padding: 0.45rem 0.9rem;
+      }
+      & thead th {
+        border-top: 2px solid var(--fio);
+        border-bottom: 1px solid var(--fio);
+        font-weight: 600;
+        vertical-align: bottom;
+      }
+      & tbody tr:nth-child(even) {
+        background-color: var(--zebra);
+      }
+      & tbody tr:last-child td {
+        border-bottom: 1px solid var(--fio);
+      }
+    }
+    & hr {
+      margin: 2rem 0;
+    }
+    & .footnotes {
+      @apply border-divisoria text-detalhe mt-8 border-t pt-4;
+    }
+  }
+}
+
+/* Diagramação de texto longo (posts do blog e resenhas), por cima de .prosa. O texto corre numa
+   coluna de cerca de 90 caracteres (--container-leitura), numa grade com linhas nomeadas:
+     inteira: a largura toda (tabelas, centralizadas);
+     texto:   a coluna de leitura (texto, imagens e gráficos, centralizados nela).
+   Em tela larga (68rem: cabem texto, vão e notas; mudar junto com as larguras), abre-se à direita do
+   texto a coluna das notas: cada nota de rodapé fica ao lado da sua chamada (cópia feita no build por
+   integracoes/notas-na-margem.mjs) e a lista de notas do fim some. Em tela menor, o contrário.
+   O cabeçalho do post usa .grade-leitura, a mesma grade, para alinhar com o texto.
+   Alinhado à esquerda e sem hifenização automática; sem linha final com uma palavra só. */
+@layer components {
+  .grade-leitura,
+  .texto-longo {
+    display: grid;
+    grid-template-columns:
+      [inteira-start] minmax(0, 1fr) [texto-start] min(var(--container-leitura), 100%)
+      [texto-end] 0 minmax(0, 1fr) [inteira-end];
+    & > * {
+      grid-column: texto;
+    }
+    @media (min-width: 68rem) {
+      grid-template-columns:
+        [inteira-start] minmax(0, 1fr) [texto-start] var(--container-leitura)
+        [texto-end] calc(var(--vao-notas) + var(--largura-notas)) minmax(0, 1fr) [inteira-end];
+    }
+  }
+  .texto-longo {
+    /* Na grade, as margens não se somam com a do parágrafo vizinho como no fluxo normal: o parágrafo
+       de cima já deixa 1em (20 px). Com 0,5rem em cima e 1,75rem embaixo, sobram 28 px de cada lado. */
+    & > table {
+      grid-column: inteira;
+      justify-self: center;
+      margin-top: 0.5rem;
+      margin-bottom: 1.75rem;
+      @apply text-interface;
+    }
+    & p,
+    & li,
+    & .footnotes {
+      hyphens: manual;
+      -webkit-hyphens: manual;
+      text-wrap: pretty;
+      /* Sem hifenização, uma palavra longa sem espaço (ex.: "diariamente/semanalmente") passaria da
+         coluna e faria a página rolar de lado no celular; assim ela quebra onde precisar. */
+      overflow-wrap: break-word;
+    }
+    & p {
+      margin-bottom: 1em;
+    }
+    & :is(h2, h3, h4) {
+      text-wrap: balance;
+      line-height: 1.25;
+      margin-top: 2.5rem;
+      margin-bottom: 1rem;
+    }
+    & > :is(h2, h3, h4):first-child {
+      margin-top: 0;
+    }
+    & > figure,
+    & > p:has(> img:only-child) {
+      margin-top: 0.5rem;
+      margin-bottom: 1.75rem;
+      text-align: center;
+    }
+    & img {
+      margin-inline: auto;
+    }
+    & figcaption {
+      text-align: center;
+    }
+    & blockquote {
+      font-style: italic;
+    }
+    & .footnotes {
+      margin-top: 3rem;
+      @apply text-detalhe;
+      & li {
+        margin-bottom: 0.5rem;
+      }
+      & ol {
+        padding-left: 1.5rem;
+      }
+      /* O Markdown gera um título "Notas" com a classe sr-only; aqui ele aparece, discreto. */
+      & h2 {
+        margin: 0 0 1rem;
+        font-family: var(--font-sans);
+        @apply text-rotulo;
+        font-weight: 600;
+        text-transform: uppercase;
+        color: var(--texto-claro);
+      }
+    }
+    & sup {
+      font-family: var(--font-sans);
+      font-size: 0.65em;
+      & a {
+        text-decoration: none;
+        padding-inline: 0.1em;
+      }
+    }
+    /* Notas na margem: só em tela larga. A nota sai do fluxo (position: absolute), à direita do bloco
+       em que está, na altura da linha da chamada; o texto não se mexe. Quando duas notas se sobrepõem,
+       o script de NotasNaMargem.astro afasta as duas: uma sobe e a outra desce o mínimo necessário. */
+    & .nota-margem {
+      display: none;
+    }
+    @media (min-width: 68rem) {
+      & .nota-margem {
+        /* inline, e não block: assim a posição de partida é a linha da chamada, e não a linha de baixo. */
+        display: inline;
+        position: absolute;
+        left: calc(100% + var(--vao-notas));
+        width: var(--largura-notas);
+        /* Nota é texto, não interface: Literata (que tem itálico de verdade), como na lista do fim. */
+        @apply text-detalhe text-texto-claro font-serif;
+        text-align: left;
+        & .nota-numero {
+          color: var(--tema);
+          font-weight: 600;
+        }
+        & .nota-paragrafo {
+          display: inline;
+        }
+        & .nota-paragrafo + .nota-paragrafo {
+          display: block;
+          margin-top: 0.4em;
+        }
+      }
+      & > * {
+        position: relative;
+      }
+      & .footnotes {
+        display: none;
+      }
+    }
+    @media (max-width: 575px) {
+      /* A tabela rola de lado, em vez de quebrar cada célula em três linhas. */
+      & > table {
+        @apply text-meta;
+      }
+      & :is(th, td) {
+        white-space: nowrap;
+      }
+    }
+  }
+}
+
+/* Botões das publicações (ABS, PDF, DOI...): uma classe só, em vez de repetir ~250 caracteres de
+   utilitários em cada um dos 60 botões da página. */
+/* Resumo (ABS) e referência em BibTeX (BIB) das publicações: fechados, sem altura; abertos, com borda tracejada. */
+@utility painel-publicacao {
+  max-height: 0;
+  overflow: hidden;
+  border: 1px dashed var(--fundo);
+  font-size: var(--text-detalhe);
+  line-height: var(--text-detalhe--line-height);
+  transition: all 150ms ease-in-out;
+  &[aria-hidden="false"] {
+    max-height: 100em;
+    border-color: var(--texto);
+  }
+}
+
+@utility botao-publicacao {
+  @apply border-texto text-texto hover:border-tema hover:text-tema text-botao my-[6px] inline-block cursor-pointer rounded-[2px] border bg-transparent px-4 py-1 text-center font-sans font-medium uppercase hover:no-underline;
+}
+
+/* Sombra leve das fotos e capas. */
+@utility sombra-1 {
+  box-shadow:
+    0 1px 3px 0 rgba(0, 0, 0, 0.12),
+    0 2px 8px 0 rgba(0, 0, 0, 0.1);
+}
+
+/* Ícone do botão de tema: só aparece o do ajuste atual (o script do <head> define o atributo). */
+.icone-tema {
+  display: none;
+}
+html:not([data-theme-setting]) .icone-tema[data-ajuste="system"],
+html[data-theme-setting="system"] .icone-tema[data-ajuste="system"],
+html[data-theme-setting="light"] .icone-tema[data-ajuste="light"],
+html[data-theme-setting="dark"] .icone-tema[data-ajuste="dark"] {
+  display: inline;
+}
+
+/* Barra de progresso da leitura, logo abaixo da barra de navegação. */
+progress.progresso {
+  appearance: none;
+  border: none;
+  background-color: transparent;
+  color: var(--tema);
+  &::-webkit-progress-bar {
+    background-color: transparent;
+  }
+  &::-webkit-progress-value {
+    background-color: var(--tema);
+  }
+  &::-moz-progress-bar {
+    background-color: var(--tema);
+  }
+}
+
+/* Capa ampliada (medium-zoom): por cima da barra de navegação fixa, sobre o fundo do tema quase
+   opaco. O !important vence a cor que o medium-zoom põe no style do elemento. */
+.medium-zoom-overlay,
+.medium-zoom-image--opened {
+  z-index: 30;
+}
+.medium-zoom-overlay {
+  background: color-mix(in srgb, var(--fundo) 93%, transparent) !important;
+}
+
+/* Título principal das páginas. */
+@utility titulo-pagina {
+  margin-bottom: 0.5rem;
+  @apply text-titulo;
+  font-weight: 500;
+  text-wrap: balance;
+  @media (max-width: 575px) {
+    font-size: var(--text-titulo-celular);
+  }
+}
+
+/* Impressão e "salvar como PDF": sem menu, barra de progresso nem botões; cores claras mesmo no tema
+   escuro; notas de rodapé no fim (e não na margem); endereço dos links externos entre parênteses. */
+@page {
+  margin: 2cm 2.2cm;
+}
+@media print {
+  :root,
+  html[data-theme="dark"] {
+    --fundo: #ffffff;
+    --texto: #000000;
+    --texto-claro: #333333;
+    --tema: #000000;
+    --divisoria: #cccccc;
+    --fio: #000000;
+    --zebra: #f2f2f2;
+    --codigo: #f2f2f2;
+  }
+  body {
+    padding-top: 0;
+  }
+  body > header,
+  #voltar-topo,
+  .botao-publicacao {
+    display: none !important;
+  }
+  main {
+    max-width: none;
+    margin-block: 0;
+  }
+  .texto-longo .nota-margem {
+    display: none !important;
+  }
+  .texto-longo .footnotes {
+    display: block !important;
+  }
+  .prosa a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.8em;
+    overflow-wrap: anywhere;
+  }
+  img,
+  figure,
+  table,
+  pre,
+  blockquote {
+    break-inside: avoid;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
+  }
+}
