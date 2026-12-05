@@ -35,7 +35,9 @@ export default defineConfig({
       weights: ["400 600"],
       styles: ["normal", "italic"],
       subsets: ["latin"],
-      fallbacks: ["Georgia", "serif"],
+      // Noto Serif: a serifa do Android, que não tem Georgia nem Times; a reserva de medidas iguais
+      // evita que o texto pule quando a Literata chega.
+      fallbacks: ["Georgia", "Noto Serif", "serif"],
       options: { experimental: { variableAxis: { opsz: [["7", "72"]] } } },
     },
     {

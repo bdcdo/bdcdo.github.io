@@ -24,14 +24,15 @@
 
 /* Escala tipográfica: todo tamanho de letra do site sai daqui. Cada --text-x vira a classe text-x do
    Tailwind, já com a entrelinha (--line-height) e o espaçamento entre letras (--letter-spacing).
-   Corpo de 18 px com entrelinha de 145%; no celular, 17 px. A Literata tem a letra minúscula alta
+   Corpo de 18 px com entrelinha de 155%; no celular, 17 px com 150%. A Literata tem a letra minúscula alta
    (altura-x de 0,51 do corpo), então 18 px dela parecem 20 px de uma serifa comum: os tamanhos em
    serifa são 10% menores do que seriam com a Newsreader, usada até 12/2026. Serifa (Literata) no
    texto; sans (Schibsted Grotesk) na interface. */
 @theme {
   --text-corpo: 1.125rem; /* 18 px: texto corrido do site inteiro */
-  --text-corpo--line-height: 1.45;
+  --text-corpo--line-height: 1.55; /* linha de ~90 caracteres e minúscula alta pedem mais ar */
   --text-corpo-celular: 1.0625rem; /* 17 px, abaixo de 576 px de largura */
+  --text-corpo-celular--line-height: 1.5;
   --text-detalhe: 0.9375rem; /* 15 px, serifa: autores, veículo, resumo, notas de rodapé */
   --text-detalhe--line-height: 1.5;
   --text-interface: 0.9375rem; /* 15 px, sans: barra fixa, índice, tabelas */
@@ -41,7 +42,7 @@
   --text-rotulo: 0.8125rem; /* 13 px, sans em caixa alta: menu, "Notas" */
   --text-rotulo--line-height: 1.5;
   --text-rotulo--letter-spacing: 0.06em;
-  --text-botao: 0.64rem; /* botões das publicações (ABS, PDF...) */
+  --text-botao: 0.75rem; /* 12 px: botões das publicações (ABS, PDF...) */
   --text-botao--line-height: 1.5;
   --text-botao--letter-spacing: 0.04em;
   --text-codigo: 0.875rem;
@@ -123,6 +124,7 @@ html.transicao-tema *::after {
     -moz-osx-font-smoothing: grayscale;
     @media (max-width: 575px) {
       font-size: var(--text-corpo-celular);
+      line-height: var(--text-corpo-celular--line-height);
     }
   }
 
@@ -383,7 +385,8 @@ html.transicao-tema *::after {
         position: absolute;
         left: calc(100% + var(--vao-notas));
         width: var(--largura-notas);
-        @apply text-meta text-texto-claro font-sans;
+        /* Nota é texto, não interface: Literata (que tem itálico de verdade), como na lista do fim. */
+        @apply text-detalhe text-texto-claro font-serif;
         text-align: left;
         & .nota-numero {
           color: var(--tema);
