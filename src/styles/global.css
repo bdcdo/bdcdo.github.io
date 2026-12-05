@@ -317,6 +317,9 @@ html.transicao-tema *::after {
       hyphens: manual;
       -webkit-hyphens: manual;
       text-wrap: pretty;
+      /* Sem hifenização, uma palavra longa sem espaço (ex.: "diariamente/semanalmente") passaria da
+         coluna e faria a página rolar de lado no celular; assim ela quebra onde precisar. */
+      overflow-wrap: break-word;
     }
     & p {
       margin-bottom: 1em;
