@@ -270,10 +270,11 @@ html.transicao-tema *::after {
 }
 
 /* Diagramação de texto longo (posts do blog e resenhas), por cima de .prosa. O texto corre numa
-   coluna de leitura de cerca de 60 caracteres (--container-leitura) no meio de uma grade da largura do site; tabelas ocupam
-   a grade inteira e ficam centralizadas, podendo passar da coluna. Corpo maior, justificado com
-   hifenização só nas palavras longas, em português (o elemento precisa de lang="pt-BR") e sem linha final com uma palavra só.
-   No celular o texto fica alinhado à esquerda: em 360 px, justificar abre buracos entre as palavras. */
+   coluna de leitura de cerca de 60 caracteres (--container-leitura) no meio de uma grade da largura do
+   site; tabelas ocupam a grade inteira e ficam centralizadas, podendo passar da coluna. Alinhado à
+   esquerda, sem justificar: justificado, cada hífen evitado vira espaço a mais entre as palavras.
+   Hifenização só nas palavras longas, em português (o elemento precisa de lang="pt-BR"), e sem linha
+   final com uma palavra só. */
 @layer components {
   .texto-longo {
     display: grid;
@@ -293,7 +294,6 @@ html.transicao-tema *::after {
     & p,
     & li,
     & .footnotes {
-      text-align: justify;
       hyphens: auto;
       -webkit-hyphens: auto;
       hyphenate-limit-chars: 10 4 4; /* só palavras de 10+ letras, 4 de cada lado: poucos hífens */
@@ -354,11 +354,6 @@ html.transicao-tema *::after {
       }
     }
     @media (max-width: 575px) {
-      & p,
-      & li,
-      & .footnotes {
-        text-align: left;
-      }
       /* A tabela rola de lado, em vez de quebrar cada célula em três linhas. */
       & > table {
         @apply text-meta;

@@ -17,7 +17,7 @@ Se eu perguntar “oi, tudo bem?” sem definir as instruções de sistema, rece
 
 ![Console de desenvolvedor da Anthropic com o Claude Sonnet 4, sem instruções de sistema: à pergunta "oi, tudo bem?", o modelo responde "Oi! Tudo bem sim, obrigado! E com você, como está?"](./imagem-1.png)
 
-A resposta nos dá dicas sobre como esse treinamento deve ter acontecido. A resposta padrão foi simpática e até usou um emoji para destacar que a resposta buscava ter um tom simpático. O uso de emojis por modelos de lingiagem é algo que tem se tornado cada vez mais comum e provavelmente está ligado ao fato de que as pessoas em geral gostam disso e, por isso, as desenvolvedoras de modelos são incentivadas a treinar seus modelos a fazer mais uso deles.
+A resposta nos dá dicas sobre como esse treinamento deve ter acontecido. A resposta padrão foi simpática e até usou um emoji para destacar que a resposta buscava ter um tom simpático. O uso de emojis por modelos de linguagem é algo que tem se tornado cada vez mais comum e provavelmente está ligado ao fato de que as pessoas em geral gostam disso e, por isso, as desenvolvedoras de modelos são incentivadas a treinar seus modelos a fazer mais uso deles.
 
 Além disso, é interessante o fato de que a resposta destacou que estamos falando em português. Em uma conversa normal, falar isso não é muito natural ou comum, mas faz bastante sentido quando pensamos que o modelo muito provavelmente foi bastante treinado a sempre responder na língua em que foi perguntado e por isso talvez ele seja inclinado a destacar que acertou nesse aspecto na sua resposta.
 
