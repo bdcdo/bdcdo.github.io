@@ -1,0 +1,40 @@
+---
+// Início do blog (/blog/ em português, /en/blog/ em inglês): os posts na língua da página e, embaixo,
+// os que ainda só existem na outra língua (em inglês, os posts sem tradução).
+import Base from "../layouts/Base.astro";
+import CabecalhoSecao from "./CabecalhoSecao.astro";
+import ItemPost from "./ItemPost.astro";
+import { posts, traducao, urlBlog } from "../lib/conteudo";
+import { TEXTOS, type Lingua } from "../lib/site";
+
+interface Props {
+  lingua: Lingua;
+}
+const { lingua } = Astro.props;
+const textos = TEXTOS[lingua].blog;
+const outra: Lingua = lingua === "pt" ? "en" : "pt";
+const lista = await posts(lingua);
+const semTraducao = [];
+for (const p of await posts(outra)) if (!(await traducao(p))) semTraducao.push(p);
+---
+
+<Base lingua={lingua} outraVersao={urlBlog(outra)} titulo="Blog" descricao={textos.descricao}>
+  <CabecalhoSecao titulo="Blog" />
+  {lista.length > 0 && (
+    <ul class="mb-10 list-none p-0">
+      {lista.map((post) => (
+        <ItemPost post={post} lingua={lingua} />
+      ))}
+    </ul>
+  )}
+  {semTraducao.length > 0 && (
+    <section>
+      <h2 class="mt-10 mb-0 font-sans text-sm font-semibold tracking-[0.06em] text-texto-claro uppercase">{textos.soNaOutraLingua}</h2>
+      <ul class="mb-10 list-none p-0">
+        {semTraducao.map((post) => (
+          <ItemPost post={post} lingua={lingua} />
+        ))}
+      </ul>
+    </section>
+  )}
+</Base>

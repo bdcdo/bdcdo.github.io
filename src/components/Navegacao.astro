@@ -48,7 +48,6 @@ const ativo = (href: string) => (href === inicio ? atual === inicio : atual.star
       <li>
         <a
           href={item.href}
-          hreflang={item.hreflang}
           aria-current={ativo(item.href) ? "page" : undefined}
           class:list={["block p-2 text-texto hover:text-tema hover:no-underline", ativo(item.href) && "font-semibold"]}
         >

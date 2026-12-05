@@ -1,26 +1,10 @@
 ---
-// Posts de uma tag (/blog/tag/inteligencia-artificial/).
-import Base from "../../../layouts/Base.astro";
-import CabecalhoSecao from "../../../components/CabecalhoSecao.astro";
-import ItemPost from "../../../components/ItemPost.astro";
+import PaginaTagBlog from "../../../components/PaginaTagBlog.astro";
 import { postsPorTag } from "../../../lib/conteudo";
 
 export async function getStaticPaths() {
-  return [...(await postsPorTag()).entries()].map(([tag, { nome, lista }]) => ({ params: { tag }, props: { nome, lista } }));
+  return [...(await postsPorTag("pt")).entries()].map(([tag, { nome, lista }]) => ({ params: { tag }, props: { nome, lista } }));
 }
-
-const { nome, lista } = Astro.props;
 ---
 
-<Base titulo={`Blog: ${nome}`} descricao={`Posts de Bruno da Cunha de Oliveira sobre ${nome}.`}>
-  <CabecalhoSecao titulo="Blog">
-    <p class="text-[1.25rem] text-texto-claro">
-      Posts com a tag <strong class="font-semibold">#{nome}</strong> · <a href="/blog/">ver todos</a>
-    </p>
-  </CabecalhoSecao>
-  <ul class="mb-10 list-none p-0">
-    {lista.map((post) => (
-      <ItemPost post={post} />
-    ))}
-  </ul>
-</Base>
+<PaginaTagBlog lingua="pt" {...Astro.props} />

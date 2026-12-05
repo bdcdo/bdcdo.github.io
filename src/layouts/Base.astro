@@ -49,11 +49,12 @@ const favicon = `data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 
       <>
         <link rel="alternate" hreflang="pt-BR" href={new URL(versoes.pt, SITE.url).href} />
         <link rel="alternate" hreflang="en" href={new URL(versoes.en, SITE.url).href} />
-        <link rel="alternate" hreflang="x-default" href={new URL(versoes.pt, SITE.url).href} />
+        {/* Quem não lê nem português nem inglês cai na versão em inglês, como o Google recomenda. */}
+        <link rel="alternate" hreflang="x-default" href={new URL(versoes.en, SITE.url).href} />
       </>
     )}
     <link rel="icon" href={favicon} />
-    <link rel="alternate" type="application/rss+xml" title={`Blog | ${SITE.nome}`} href="/feed.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`Blog | ${SITE.nome}`} href={lingua === "pt" ? "/feed.xml" : "/en/feed.xml"} />
     <Font cssVariable="--fonte-newsreader" preload={[{ style: "normal" }]} />
     <Font cssVariable="--fonte-plex" preload={[{ weight: "400" }]} />
 

@@ -5,8 +5,19 @@ import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 
+// Um post é uma pasta: index.md (ou .mdx) em português e, se houver tradução, en.md (ou .mdx) ao lado,
+// usando as mesmas imagens. O id do original é o nome da pasta; o da tradução, "en/<pasta>".
 const blog = defineCollection({
-  loader: glob({ base: "./src/content/blog", pattern: "**/[^_]*.{md,mdx}" }),
+  loader: glob({
+    base: "./src/content/blog",
+    pattern: "**/[^_]*.{md,mdx}",
+    generateId: ({ entry }) => {
+      const partes = entry.split("/");
+      const arquivo = partes.pop()!.replace(/\.mdx?$/, "");
+      const pasta = partes.join("/") || arquivo;
+      return arquivo === "en" ? `en/${pasta}` : pasta;
+    },
+  }),
   schema: ({ image }) =>
     z.object({
       titulo: z.string(),

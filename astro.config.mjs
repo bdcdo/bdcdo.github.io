@@ -5,6 +5,7 @@ import mdx from "@astrojs/mdx";
 import { satteri } from "@astrojs/markdown-satteri";
 import tailwindcss from "@tailwindcss/vite";
 import fontesEnxutas from "./integracoes/fontes-enxutas.mjs";
+import { notasEmIngles } from "./integracoes/notas-em-ingles.mjs";
 
 export default defineConfig({
   site: "https://brunodcdo.com.br",
@@ -49,6 +50,8 @@ export default defineConfig({
       features: {
         gfm: { footnotes: { label: "Notas", backLabel: "Voltar à chamada da nota {reference}" } },
       },
+      // Nas traduções (en.md), os rótulos acima passam para o inglês.
+      hastPlugins: [notasEmIngles],
     }),
   },
   integrations: [preact(), mdx(), fontesEnxutas()],

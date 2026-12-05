@@ -1,7 +1,7 @@
 // Dados gerais do site (o que antes ficava em _config.yml).
 import { github, googleScholar, lattes, linkedin, orcid, type Icone } from "./icones";
 
-/** Português na raiz do site (/, /publications/, /blog/...); inglês em /en/ (início e publicações). */
+/** Português na raiz do site (/, /publications/, /blog/...); inglês em /en/ (início, publicações e blog). */
 export type Lingua = "pt" | "en";
 
 export const SITE = {
@@ -23,6 +23,19 @@ export const TEXTOS = {
     outraLingua: { rotulo: "EN", titulo: "English version" },
     rotuloTema: "Mudar o tema (sistema, claro, escuro)",
     voltarAoTopo: "Voltar ao topo",
+    blog: {
+      descricao: "Textos de Bruno da Cunha de Oliveira sobre pesquisa empírica em direito, programação e inteligência artificial.",
+      descricaoFeed: "Textos sobre pesquisa empírica em direito, programação e inteligência artificial.",
+      minutos: (n: number) => `${n} min de leitura`,
+      publicadoEm: "Publicado em",
+      atualizadoEm: "atualizado em",
+      publicadoAntes: (veiculo: string) => `publicado antes no ${veiculo}`,
+      publicadoOriginalmente: "Publicado originalmente no",
+      postsComTag: "Posts com a tag",
+      sobreTag: (tag: string) => `Posts de Bruno da Cunha de Oliveira sobre ${tag}.`,
+      verTodos: "ver todos",
+      soNaOutraLingua: "Só em inglês, por enquanto",
+    },
   },
   en: {
     htmlLang: "en",
@@ -33,6 +46,19 @@ export const TEXTOS = {
     outraLingua: { rotulo: "PT", titulo: "Versão em português" },
     rotuloTema: "Change theme (system, light, dark)",
     voltarAoTopo: "Back to top",
+    blog: {
+      descricao: "Writing by Bruno da Cunha de Oliveira on empirical legal research, programming and artificial intelligence.",
+      descricaoFeed: "Writing on empirical legal research, programming and artificial intelligence.",
+      minutos: (n: number) => `${n} min read`,
+      publicadoEm: "Published on",
+      atualizadoEm: "updated on",
+      publicadoAntes: (veiculo: string) => `first published in ${veiculo}`,
+      publicadoOriginalmente: "Originally published in",
+      postsComTag: "Posts tagged",
+      sobreTag: (tag: string) => `Posts by Bruno da Cunha de Oliveira on ${tag}.`,
+      verTodos: "see all",
+      soNaOutraLingua: "In Portuguese only, for now",
+    },
   },
 } satisfies Record<Lingua, unknown>;
 
@@ -53,8 +79,6 @@ export const REDES: Rede[] = [
 export interface ItemMenu {
   href: string;
   rotulo: string;
-  /** Língua do destino, quando difere da página (o blog só existe em português). */
-  hreflang?: string;
 }
 
 export const MENU: Record<Lingua, ItemMenu[]> = {
@@ -67,6 +91,6 @@ export const MENU: Record<Lingua, ItemMenu[]> = {
   en: [
     { href: "/en/", rotulo: "Home" },
     { href: "/en/publications/", rotulo: "Publications" },
-    { href: "/blog/", rotulo: "Blog (in Portuguese)", hreflang: "pt-BR" },
+    { href: "/en/blog/", rotulo: "Blog" },
   ],
 };

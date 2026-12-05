@@ -3,13 +3,16 @@
 import Icone from "./Icone";
 import { calendar, hashtag } from "../lib/icones";
 import { urlTag } from "../lib/conteudo";
+import type { Lingua } from "../lib/site";
 
 interface Props {
   data: Date;
   tags: string[];
+  /** Língua do post (as tags de cada língua têm páginas próprias). */
+  lingua: Lingua;
   class?: string;
 }
-const { data, tags, class: classe } = Astro.props;
+const { data, tags, lingua, class: classe } = Astro.props;
 ---
 
 <p class:list={["pt-1 font-sans text-sm leading-[1.5] text-texto-claro", classe]}>
@@ -18,7 +21,7 @@ const { data, tags, class: classe } = Astro.props;
   {tags.map((t) => (
     <>
       <span class="mx-2">&middot;</span>
-      <a href={urlTag(t)} class="text-texto-claro hover:text-tema">
+      <a href={urlTag(t, lingua)} class="text-texto-claro hover:text-tema">
         <Icone icone={hashtag} class="text-[0.875em]" /> {t}
       </a>
     </>

@@ -1,0 +1,11 @@
+---
+// Traduções para o inglês: /en/blog/<pasta>/ (src/content/blog/<pasta>/en.md).
+import PaginaPost from "../../../components/PaginaPost.astro";
+import { pastaPost, posts } from "../../../lib/conteudo";
+
+export async function getStaticPaths() {
+  return (await posts("en")).map((post) => ({ params: { id: pastaPost(post) }, props: { post } }));
+}
+---
+
+<PaginaPost post={Astro.props.post} />
