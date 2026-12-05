@@ -2,8 +2,9 @@
 // Publicações de uma seção, no desenho do al-folio: capa à esquerda (clicável para ampliar) e, ao lado,
 // título (e, na página em inglês, a tradução entre colchetes), autores, veículo, numeração, data, notas
 // e botões. ABS e BIB abrem e fecham o resumo e a referência em BibTeX pelo script de
-// PaginaPublicacoes.astro (um só para a página toda). Sem capa (artigos de opinião), a coluna da capa
-// some no celular e fica vazia no computador, para o texto alinhar com o das outras seções.
+// PaginaPublicacoes.astro (um só para a página toda). Nos artigos de opinião, a capa é o logo do
+// veículo (src/assets/publication_preview/logo-*.jpg). Entrada sem capa: a coluna some no celular e
+// fica vazia no computador, para o texto alinhar com o das outras seções.
 import { Picture, getImage } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import type { Lingua, Publicacao } from "../lib/bibtex";
@@ -39,6 +40,8 @@ async function capa(nome?: string) {
     const c = await capa(p.capa);
     const idResumo = `resumo-${p.chave}`;
     const idBib = `bib-${p.chave}`;
+    // Nos artigos de opinião, a "capa" é o logo do veículo: sem ampliar ao clicar.
+    const logo = p.categoria === "opiniao";
     const outraLingua = p.linguaOriginal !== (lingua === "pt" ? "pt-BR" : "en") ? p.linguaOriginal : undefined;
     return (
       <li class="mb-4 border-l-[3px] border-transparent pl-4 transition-colors duration-300 hover:border-tema">
@@ -52,10 +55,10 @@ async function capa(nome?: string) {
                 widths={[200, 400]}
                 width={400}
                 sizes="(min-width: 576px) 150px, 45vw"
-                alt={p.titulo}
-                data-zoomable
-                data-zoom-src={c.ampliada}
-                class="sombra-1 h-auto w-full cursor-zoom-in rounded"
+                alt={logo ? p.veiculo : p.titulo}
+                data-zoomable={!logo || undefined}
+                data-zoom-src={logo ? undefined : c.ampliada}
+                class:list={["sombra-1 h-auto w-full rounded", !logo && "cursor-zoom-in"]}
                 loading={primeiraCapaJa && i === 0 ? "eager" : "lazy"}
                 fetchpriority={primeiraCapaJa && i === 0 ? "high" : undefined}
               />
