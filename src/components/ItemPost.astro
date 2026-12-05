@@ -18,7 +18,7 @@ const outraLingua = linguaDoPost !== lingua ? TEXTOS[linguaDoPost].htmlLang : un
 ---
 
 <li class="border-b border-divisoria py-8">
-  <h2 class="mb-2 text-[1.75rem] leading-[1.2] font-medium" lang={outraLingua}>
+  <h2 class="mb-2 text-h2 font-medium" lang={outraLingua}>
     <a href={urlPost(post)} hreflang={outraLingua} class="text-texto hover:text-tema hover:no-underline">
       {titulo}
     </a>
@@ -28,7 +28,7 @@ const outraLingua = linguaDoPost !== lingua ? TEXTOS[linguaDoPost].htmlLang : un
       {subtitulo}
     </p>
   )}
-  <p class="font-sans text-sm leading-[1.5] text-texto-claro">
+  <p class="font-sans text-meta text-texto-claro">
     {textos.minutos(minutosDeLeitura(post.body))} <span class="mx-2">&middot;</span>
     {dataPorExtenso(data, lingua)}
     {publicadoOriginalmente && (

@@ -76,7 +76,7 @@ async function capa(nome?: string) {
                 {p.subtitulo}
               </div>
             )}
-            <div>
+            <div class="mt-1 text-detalhe">
               {p.autores.map((a, k) => (
                 <>
                   {separador(k, p.autores.length)}
@@ -85,13 +85,13 @@ async function capa(nome?: string) {
               ))}
             </div>
             {(p.veiculo || p.data) && (
-              <div>
+              <div class="text-detalhe">
                 {p.veiculo && <em>{p.veiculo}</em>}
                 {[p.veiculo && p.numeracao, p.data].filter(Boolean).map((t) => `, ${t}`)}
               </div>
             )}
-            {p.nota && <div>{p.nota}</div>}
-            {p.infoHtml && <div class="[&_a]:underline [&_a]:underline-offset-[0.15em]" set:html={p.infoHtml} />}
+            {p.nota && <div class="text-detalhe">{p.nota}</div>}
+            {p.infoHtml && <div class="text-detalhe [&_a]:underline [&_a]:underline-offset-[0.15em]" set:html={p.infoHtml} />}
             <div class="flex flex-wrap gap-x-[10px]">
               {p.resumo && (
                 <button type="button" class="botao-publicacao" aria-expanded="false" aria-controls={idResumo} data-painel>
@@ -113,7 +113,7 @@ async function capa(nome?: string) {
             </div>
             {p.resumo && (
               <div id={idResumo} class="painel-publicacao text-justify" aria-hidden="true" inert>
-                <p class="m-[10px] leading-[1.4em]">{p.resumo}</p>
+                <p class="m-[10px]">{p.resumo}</p>
               </div>
             )}
             <div id={idBib} class="painel-publicacao relative" aria-hidden="true" inert>

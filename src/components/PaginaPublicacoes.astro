@@ -47,7 +47,7 @@ const textos = {
   jsonLd={jsonLd}
 >
   <h1 class="titulo-pagina">{textos.titulo}</h1>
-  <nav aria-label={textos.indice} class="mb-2 font-sans text-[0.9375rem]">
+  <nav aria-label={textos.indice} class="mb-2 font-sans text-interface">
     <ul class="m-0 flex list-none flex-wrap gap-x-5 gap-y-1 p-0">
       {secoes.map(({ categoria, titulo, itens }) => (
         <li>
@@ -58,7 +58,7 @@ const textos = {
   </nav>
   {secoes.map(({ categoria, titulo, itens }, s) => (
     <section aria-labelledby={categoria}>
-      <h2 id={categoria} class="mt-10 mb-6 scroll-mt-20 border-t border-divisoria pt-4 text-[1.75rem] leading-[1.2] font-medium">
+      <h2 id={categoria} class="mt-10 mb-6 scroll-mt-20 border-t border-divisoria pt-4 text-h2 font-medium">
         {titulo}
       </h2>
       <ListaPublicacoes itens={itens} lingua={lingua} primeiraCapaJa={s === 0} />

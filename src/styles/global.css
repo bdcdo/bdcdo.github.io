@@ -22,6 +22,48 @@
   --container-site: 1080px;
 }
 
+/* Escala tipográfica: todo tamanho de letra do site sai daqui. Cada --text-x vira a classe text-x do
+   Tailwind, já com a entrelinha (--line-height) e o espaçamento entre letras (--letter-spacing).
+   Corpo de 20 px com entrelinha de 145% numa linha de 36rem (cerca de 60 caracteres da Newsreader);
+   no celular o corpo desce para 19 px. Serifa (Newsreader) no texto; sans (IBM Plex Sans) na interface. */
+@theme {
+  --text-corpo: 1.25rem; /* 20 px: texto corrido do site inteiro */
+  --text-corpo--line-height: 1.45;
+  --text-corpo-celular: 1.1875rem; /* 19 px, abaixo de 576 px de largura */
+  --text-detalhe: 1rem; /* 16 px, serifa: autores, veículo, resumo, notas de rodapé */
+  --text-detalhe--line-height: 1.5;
+  --text-interface: 0.9375rem; /* 15 px, sans: barra fixa, índice, tabelas */
+  --text-interface--line-height: 1.5;
+  --text-meta: 0.875rem; /* 14 px, sans: datas, tags, legendas */
+  --text-meta--line-height: 1.5;
+  --text-rotulo: 0.8125rem; /* 13 px, sans em caixa alta: menu, "Notas" */
+  --text-rotulo--line-height: 1.5;
+  --text-rotulo--letter-spacing: 0.06em;
+  --text-botao: 0.64rem; /* botões das publicações (ABS, PDF...) */
+  --text-botao--line-height: 1.5;
+  --text-botao--letter-spacing: 0.04em;
+  --text-codigo: 0.875rem;
+  --text-codigo--line-height: 1.6;
+
+  --text-h4: 1.2rem;
+  --text-h4--line-height: 1.25;
+  --text-h3: 1.4rem;
+  --text-h3--line-height: 1.25;
+  --text-h2: 1.75rem; /* seções, título dos posts na lista */
+  --text-h2--line-height: 1.2;
+  --text-h1: 2.5rem; /* h1 dentro do texto */
+  --text-h1--line-height: 1.2;
+  --text-titulo: 2.75rem; /* título de página e de post */
+  --text-titulo--line-height: 1.1;
+  --text-titulo--letter-spacing: -0.015em;
+  --text-titulo-secao: 4rem; /* "Blog", "Hobbies" */
+  --text-titulo-secao--line-height: 1.1;
+  --text-titulo-secao--letter-spacing: -0.02em;
+  --text-titulo-secao-celular: 3rem;
+
+  --container-leitura: 36rem; /* largura da linha de posts e resenhas (576 px) */
+}
+
 /* Contraste (WCAG) calculado sobre o fundo de cada tema e sobre a linha zebrada das tabelas:
    claro: texto 17,4:1; texto-claro 8,9:1; azul 5,2:1 (4,8:1 na zebra); azul do hover 7,4:1.
    escuro: texto 15,0:1; texto-claro 8,1:1; azul celeste 8,0:1 (7,2:1 na zebra); hover 10,2:1.
@@ -67,13 +109,16 @@ html.transicao-tema *::after {
 @layer base {
   body {
     @apply bg-fundo text-texto font-serif;
-    font-size: 1.125rem;
-    line-height: 1.6;
+    font-size: var(--text-corpo);
+    line-height: var(--text-corpo--line-height);
     font-weight: 400;
     font-optical-sizing: auto;
     font-kerning: normal;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    @media (max-width: 575px) {
+      font-size: var(--text-corpo-celular);
+    }
   }
 
   a {
@@ -121,20 +166,20 @@ html.transicao-tema *::after {
       margin-bottom: 0.5rem;
     }
     & h1 {
-      font-size: 2.5rem;
+      @apply text-h1;
     }
     & h2 {
-      font-size: 1.75rem;
+      @apply text-h2;
     }
     & h3 {
-      font-size: 1.4rem;
+      @apply text-h3;
     }
     & h4 {
-      font-size: 1.2rem;
+      @apply text-h4;
     }
     & h5,
     & h6 {
-      font-size: 1rem;
+      @apply text-detalhe;
     }
     & :is(h2, h3, h4, h5, h6):not(:first-child) {
       margin-top: 2rem;
@@ -171,7 +216,7 @@ html.transicao-tema *::after {
       @apply bg-codigo text-texto rounded-[3px] px-[0.3em] py-[0.1em] font-mono text-[0.85em];
     }
     & pre {
-      @apply bg-codigo text-texto overflow-x-auto rounded-md px-4 py-3 font-mono text-[0.875rem] leading-[1.6];
+      @apply bg-codigo text-texto text-codigo overflow-x-auto rounded-md px-4 py-3 font-mono;
       & code {
         @apply bg-transparent p-0 text-inherit;
         font-size: inherit;
@@ -185,7 +230,7 @@ html.transicao-tema *::after {
       @apply sombra-1 rounded;
     }
     & figcaption {
-      @apply text-texto-claro mt-3 text-center font-sans text-sm;
+      @apply text-texto-claro text-meta mt-3 text-center font-sans;
     }
     /* Tabelas no estilo do template Typst neutro: fio grosso sobre o cabeçalho e fio médio sob ele,
        cabeçalho em negrito, corpo zebrado, sem bordas verticais, algarismos de largura fixa e a fonte
@@ -219,22 +264,20 @@ html.transicao-tema *::after {
       margin: 2rem 0;
     }
     & .footnotes {
-      @apply border-divisoria mt-8 border-t pt-4 text-base;
+      @apply border-divisoria text-detalhe mt-8 border-t pt-4;
     }
   }
 }
 
 /* Diagramação de texto longo (posts do blog e resenhas), por cima de .prosa. O texto corre numa
-   coluna de leitura de cerca de 70 caracteres no meio de uma grade da largura do site; tabelas ocupam
+   coluna de leitura de cerca de 60 caracteres (--container-leitura) no meio de uma grade da largura do site; tabelas ocupam
    a grade inteira e ficam centralizadas, podendo passar da coluna. Corpo maior, justificado com
-   hifenização em português (o elemento precisa de lang="pt-BR") e sem linha final com uma palavra só.
+   hifenização só nas palavras longas, em português (o elemento precisa de lang="pt-BR") e sem linha final com uma palavra só.
    No celular o texto fica alinhado à esquerda: em 360 px, justificar abre buracos entre as palavras. */
 @layer components {
   .texto-longo {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) min(40rem, 100%) minmax(0, 1fr);
-    font-size: 1.25rem;
-    line-height: 1.6;
+    grid-template-columns: minmax(0, 1fr) min(var(--container-leitura), 100%) minmax(0, 1fr);
     & > * {
       grid-column: 2;
     }
@@ -245,8 +288,7 @@ html.transicao-tema *::after {
       justify-self: center;
       margin-top: 0.5rem;
       margin-bottom: 1.75rem;
-      font-size: 0.9375rem;
-      line-height: 1.5;
+      @apply text-interface;
     }
     & p,
     & li,
@@ -254,7 +296,7 @@ html.transicao-tema *::after {
       text-align: justify;
       hyphens: auto;
       -webkit-hyphens: auto;
-      hyphenate-limit-chars: 6 3 2;
+      hyphenate-limit-chars: 10 4 4; /* só palavras de 10+ letras, 4 de cada lado: poucos hífens */
       text-wrap: pretty;
     }
     & p {
@@ -286,8 +328,7 @@ html.transicao-tema *::after {
     }
     & .footnotes {
       margin-top: 3rem;
-      font-size: 1rem;
-      line-height: 1.55;
+      @apply text-detalhe;
       & li {
         margin-bottom: 0.5rem;
       }
@@ -298,9 +339,8 @@ html.transicao-tema *::after {
       & h2 {
         margin: 0 0 1rem;
         font-family: var(--font-sans);
-        font-size: 0.8125rem;
+        @apply text-rotulo;
         font-weight: 600;
-        letter-spacing: 0.06em;
         text-transform: uppercase;
         color: var(--texto-claro);
       }
@@ -314,8 +354,6 @@ html.transicao-tema *::after {
       }
     }
     @media (max-width: 575px) {
-      font-size: 1.1875rem;
-      line-height: 1.55;
       & p,
       & li,
       & .footnotes {
@@ -323,7 +361,7 @@ html.transicao-tema *::after {
       }
       /* A tabela rola de lado, em vez de quebrar cada célula em três linhas. */
       & > table {
-        font-size: 0.875rem;
+        @apply text-meta;
       }
       & :is(th, td) {
         white-space: nowrap;
@@ -339,7 +377,8 @@ html.transicao-tema *::after {
   max-height: 0;
   overflow: hidden;
   border: 1px dashed var(--fundo);
-  font-size: var(--text-sm);
+  font-size: var(--text-detalhe);
+  line-height: var(--text-detalhe--line-height);
   transition: all 150ms ease-in-out;
   &[aria-hidden="false"] {
     max-height: 100em;
@@ -348,7 +387,7 @@ html.transicao-tema *::after {
 }
 
 @utility botao-publicacao {
-  @apply border-texto text-texto hover:border-tema hover:text-tema my-[6px] inline-block cursor-pointer rounded-[2px] border bg-transparent px-4 py-1 text-center font-sans text-[0.64rem] leading-[1.5] font-medium tracking-[0.04em] uppercase hover:no-underline;
+  @apply border-texto text-texto hover:border-tema hover:text-tema text-botao my-[6px] inline-block cursor-pointer rounded-[2px] border bg-transparent px-4 py-1 text-center font-sans font-medium uppercase hover:no-underline;
 }
 
 /* Sombra leve das fotos e capas. */
@@ -399,9 +438,7 @@ progress.progresso {
 /* Título principal das páginas. */
 @utility titulo-pagina {
   margin-bottom: 0.5rem;
-  font-size: 2.75rem;
-  line-height: 1.1;
+  @apply text-titulo;
   font-weight: 500;
-  letter-spacing: -0.015em;
   text-wrap: balance;
 }

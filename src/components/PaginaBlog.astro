@@ -29,7 +29,7 @@ for (const p of await posts(outra)) if (!(await traducao(p))) semTraducao.push(p
   )}
   {semTraducao.length > 0 && (
     <section>
-      <h2 class="mt-10 mb-0 font-sans text-sm font-semibold tracking-[0.06em] text-texto-claro uppercase">{textos.soNaOutraLingua}</h2>
+      <h2 class="mt-10 mb-0 font-sans text-rotulo font-semibold text-texto-claro uppercase">{textos.soNaOutraLingua}</h2>
       <ul class="mb-10 list-none p-0">
         {semTraducao.map((post) => (
           <ItemPost post={post} lingua={lingua} />

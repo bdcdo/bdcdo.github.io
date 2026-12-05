@@ -30,10 +30,10 @@ const outraVersao = await traducao(post);
   tipoOg="article"
 >
   <article lang={TEXTOS[lingua].htmlLang}>
-    <header class="mx-auto mb-8 max-w-[40rem] border-b border-divisoria pb-6">
+    <header class="mx-auto mb-8 max-w-leitura border-b border-divisoria pb-6">
       <h1 class="titulo-pagina">{titulo}</h1>
-      {subtitulo && <p class="mb-2 text-[1.25rem] text-texto-claro">{subtitulo}</p>}
-      <p class="font-sans text-sm leading-[1.5] text-texto-claro">
+      {subtitulo && <p class="mb-2 text-texto-claro">{subtitulo}</p>}
+      <p class="font-sans text-meta text-texto-claro">
         {textos.publicadoEm} {dataPorExtenso(data, lingua)}
         {atualizado && (
           <>
