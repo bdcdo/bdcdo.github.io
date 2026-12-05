@@ -6,6 +6,7 @@ import { satteri } from "@astrojs/markdown-satteri";
 import tailwindcss from "@tailwindcss/vite";
 import fontesEnxutas from "./integracoes/fontes-enxutas.mjs";
 import { notasEmIngles } from "./integracoes/notas-em-ingles.mjs";
+import { notasNaMargem } from "./integracoes/notas-na-margem.mjs";
 
 export default defineConfig({
   site: "https://brunodcdo.com.br",
@@ -50,8 +51,9 @@ export default defineConfig({
       features: {
         gfm: { footnotes: { label: "Notas", backLabel: "Voltar à chamada da nota {reference}" } },
       },
-      // Nas traduções (en.md), os rótulos acima passam para o inglês.
-      hastPlugins: [notasEmIngles],
+      // Nas traduções (en.md), os rótulos acima passam para o inglês; em todo post, cada nota ganha uma
+      // cópia ao lado da chamada, que o CSS põe na margem em tela larga.
+      hastPlugins: [notasEmIngles, notasNaMargem],
     }),
   },
   integrations: [preact(), mdx(), fontesEnxutas()],

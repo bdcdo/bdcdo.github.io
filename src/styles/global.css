@@ -61,7 +61,10 @@
   --text-titulo-secao--letter-spacing: -0.02em;
   --text-titulo-secao-celular: 3rem;
 
-  --container-leitura: 36rem; /* largura da linha de posts e resenhas (576 px) */
+  --container-leitura: 50rem; /* linha de posts e resenhas: média de 89,5 caracteres por linha da Newsreader a 20 px (medida no post do blog, 12/2026) */
+  --container-post: 68rem; /* páginas de post: texto, vão e coluna das notas */
+  --largura-notas: 14rem; /* coluna das notas na margem */
+  --vao-notas: 2rem;
 }
 
 /* Contraste (WCAG) calculado sobre o fundo de cada tema e sobre a linha zebrada das tabelas:
@@ -270,22 +273,36 @@ html.transicao-tema *::after {
 }
 
 /* Diagramação de texto longo (posts do blog e resenhas), por cima de .prosa. O texto corre numa
-   coluna de leitura de cerca de 60 caracteres (--container-leitura) no meio de uma grade da largura do
-   site; tabelas ocupam a grade inteira e ficam centralizadas, podendo passar da coluna. Alinhado à
-   esquerda, sem justificar: justificado, cada hífen evitado vira espaço a mais entre as palavras.
-   Hifenização só nas palavras longas, em português (o elemento precisa de lang="pt-BR"), e sem linha
-   final com uma palavra só. */
+   coluna de cerca de 90 caracteres (--container-leitura), numa grade com linhas nomeadas:
+     inteira: a largura toda (tabelas, centralizadas);
+     texto:   a coluna de leitura;
+     larga:   a coluna de leitura mais a das notas (imagens e gráficos).
+   Em tela larga (68rem: cabem texto, vão e notas; mudar junto com as larguras), a coluna das notas aparece à direita do texto e
+   cada nota de rodapé fica ao lado da sua chamada (cópia feita no build por
+   integracoes/notas-na-margem.mjs); a lista de notas do fim some. Em tela menor, o contrário.
+   O cabeçalho do post usa .grade-leitura, a mesma grade, para alinhar com o texto.
+   Alinhado à esquerda e sem hifenização automática; sem linha final com uma palavra só. */
 @layer components {
+  .grade-leitura,
   .texto-longo {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) min(var(--container-leitura), 100%) minmax(0, 1fr);
+    grid-template-columns:
+      [inteira-start] minmax(0, 1fr) [texto-start larga-start] min(var(--container-leitura), 100%)
+      [texto-end] 0 [larga-end] minmax(0, 1fr) [inteira-end];
     & > * {
-      grid-column: 2;
+      grid-column: texto;
     }
+    @media (min-width: 68rem) {
+      grid-template-columns:
+        [inteira-start] minmax(0, 1fr) [texto-start larga-start] var(--container-leitura)
+        [texto-end] calc(var(--vao-notas) + var(--largura-notas)) [larga-end] minmax(0, 1fr) [inteira-end];
+    }
+  }
+  .texto-longo {
     /* Na grade, as margens não se somam com a do parágrafo vizinho como no fluxo normal: o parágrafo
        de cima já deixa 1em (20 px). Com 0,5rem em cima e 1,75rem embaixo, sobram 28 px de cada lado. */
     & > table {
-      grid-column: 1 / -1;
+      grid-column: inteira;
       justify-self: center;
       margin-top: 0.5rem;
       margin-bottom: 1.75rem;
@@ -294,9 +311,8 @@ html.transicao-tema *::after {
     & p,
     & li,
     & .footnotes {
-      hyphens: auto;
-      -webkit-hyphens: auto;
-      hyphenate-limit-chars: 10 4 4; /* só palavras de 10+ letras, 4 de cada lado: poucos hífens */
+      hyphens: manual;
+      -webkit-hyphens: manual;
       text-wrap: pretty;
     }
     & p {
@@ -313,6 +329,7 @@ html.transicao-tema *::after {
     }
     & > figure,
     & > p:has(> img:only-child) {
+      grid-column: larga;
       margin-top: 0.5rem;
       margin-bottom: 1.75rem;
       text-align: center;
@@ -351,6 +368,38 @@ html.transicao-tema *::after {
       & a {
         text-decoration: none;
         padding-inline: 0.1em;
+      }
+    }
+    /* Notas na margem: só em tela larga. A nota flutua à direita, com margem negativa, a partir da
+       linha da chamada; uma nota mais comprida que o parágrafo empurra o parágrafo seguinte para baixo,
+       em vez de passar por cima da próxima nota. */
+    & .nota-margem {
+      display: none;
+    }
+    @media (min-width: 68rem) {
+      & .nota-margem {
+        display: block;
+        float: right;
+        clear: right;
+        width: var(--largura-notas);
+        margin-right: calc(-1 * (var(--largura-notas) + var(--vao-notas)));
+        margin-bottom: 0.75rem;
+        @apply text-meta text-texto-claro font-sans;
+        text-align: left;
+        & .nota-numero {
+          color: var(--tema);
+          font-weight: 600;
+        }
+        & .nota-paragrafo {
+          display: inline;
+        }
+        & .nota-paragrafo + .nota-paragrafo {
+          display: block;
+          margin-top: 0.4em;
+        }
+      }
+      & .footnotes {
+        display: none;
       }
     }
     @media (max-width: 575px) {
