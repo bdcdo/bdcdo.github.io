@@ -1,20 +1,19 @@
 ---
-// Lista de um arquivo .bib agrupada por ano, no desenho do al-folio: ano à direita sobre uma linha,
-// capa à esquerda (clicável para ampliar) e, ao lado, título, autores, veículo, data, notas e botões.
-// O botão ABS abre e fecha o resumo pelo script de publications.astro (um só para a página toda).
+// Publicações de uma seção, no desenho do al-folio: capa à esquerda (clicável para ampliar) e, ao lado,
+// título, autores, veículo, data, notas e botões. O botão ABS abre e fecha o resumo pelo script de
+// PaginaPublicacoes.astro (um só para a página toda).
 import { Picture, getImage } from "astro:assets";
 import type { ImageMetadata } from "astro";
-import { publicacoesPorAno, type Lingua } from "../lib/bibtex";
+import type { Lingua, Publicacao } from "../lib/bibtex";
 
 interface Props {
-  bib: string;
+  itens: Publicacao[];
   lingua: Lingua;
-  /** Carrega a primeira capa sem esperar (só a lista que aparece primeiro na página). */
+  /** Carrega a primeira capa sem esperar (só a seção que aparece primeiro na página). */
   primeiraCapaJa?: boolean;
 }
 
-const { bib, lingua, primeiraCapaJa = false } = Astro.props;
-const grupos = publicacoesPorAno(bib, lingua);
+const { itens, lingua, primeiraCapaJa = false } = Astro.props;
 const capas = import.meta.glob<{ default: ImageMetadata }>("../assets/publication_preview/*.{jpg,jpeg,png}", { eager: true });
 
 async function capa(nome?: string) {
@@ -26,86 +25,79 @@ async function capa(nome?: string) {
 }
 ---
 
-<div class="mt-8">
-  {grupos.map(async ({ ano, itens }, g) => (
-    <>
-      <h2 class="mt-8 mb-4 border-t border-divisoria pt-4 text-right text-[2rem] leading-[1.2] font-medium text-texto-claro">{ano}</h2>
-      <ol class="m-0 list-none p-0">
-        {itens.map(async (p, i) => {
-          const c = await capa(p.capa);
-          const idResumo = `resumo-${p.chave}`;
-          return (
-            <li class="mb-4 border-l-[3px] border-transparent pl-4 transition-colors duration-300 hover:border-tema">
-              <div class="-mx-[15px] flex flex-wrap">
-                <div class="mb-3 w-1/2 px-[15px] sm:mb-2 sm:w-1/6">
-                  {c && (
-                    <Picture
-                      src={c.imagem}
-                      formats={["avif"]}
-                      fallbackFormat="webp"
-                      widths={[200, 400]}
-                      width={400}
-                      sizes="(min-width: 576px) 150px, 45vw"
-                      alt={p.titulo}
-                      data-zoomable
-                      data-zoom-src={c.ampliada}
-                      class="sombra-1 h-auto w-full cursor-zoom-in rounded"
-                      loading={primeiraCapaJa && g === 0 && i === 0 ? "eager" : "lazy"}
-                      fetchpriority={primeiraCapaJa && g === 0 && i === 0 ? "high" : undefined}
-                    />
-                  )}
-                </div>
-                <div id={p.chave} class="w-full px-[15px] sm:w-2/3">
-                  <div class="font-semibold">{p.titulo}</div>
-                  <div>
-                    {p.autores.map((a, k) => (
-                      <>
-                        {k > 0 && ", "}
-                        {k > 0 && k === p.autores.length - 1 && (lingua === "pt" ? "e " : "and ")}
-                        {a.proprio ? <em class="border-b border-current not-italic">{a.nome}</em> : a.nome}
-                      </>
-                    ))}
-                  </div>
-                  {(p.veiculo || p.data) && (
-                    <div>
-                      {p.veiculo && <em>{p.veiculo}</em>}
-                      {p.veiculo && p.data && ", "}
-                      {p.data}
-                    </div>
-                  )}
-                  {p.nota && <div>{p.nota}</div>}
-                  {p.infoHtml && <div class="[&_a]:underline [&_a]:underline-offset-[0.15em]" set:html={p.infoHtml} />}
-                  <div class="flex flex-wrap gap-x-[10px]">
-                    {p.resumo && (
-                      <button type="button" class="botao-publicacao" aria-expanded="false" aria-controls={idResumo} data-resumo>
-                        Abs
-                      </button>
-                    )}
-                    {p.links.map((l) => (
-                      <a
-                        href={l.href}
-                        class="botao-publicacao"
-                        {...(l.href.includes("://") ? { rel: "external nofollow noopener", target: "_blank" } : { "data-astro-prefetch": "false" })}
-                      >
-                        {l.rotulo}
-                      </a>
-                    ))}
-                  </div>
-                  {p.resumo && (
-                    <div
-                      id={idResumo}
-                      class="max-h-0 overflow-hidden border border-dashed border-fundo text-justify text-sm transition-all duration-150 ease-in-out aria-[hidden=false]:max-h-[100em] aria-[hidden=false]:border-texto"
-                      aria-hidden="true"
-                    >
-                      <p class="m-[10px] leading-[1.4em]">{p.resumo}</p>
-                    </div>
-                  )}
-                </div>
+<ol class="m-0 list-none p-0">
+  {itens.map(async (p, i) => {
+    const c = await capa(p.capa);
+    const idResumo = `resumo-${p.chave}`;
+    return (
+      <li class="mb-4 border-l-[3px] border-transparent pl-4 transition-colors duration-300 hover:border-tema">
+        <div class="-mx-[15px] flex flex-wrap">
+          <div class="mb-3 w-1/2 px-[15px] sm:mb-2 sm:w-1/6">
+            {c && (
+              <Picture
+                src={c.imagem}
+                formats={["avif"]}
+                fallbackFormat="webp"
+                widths={[200, 400]}
+                width={400}
+                sizes="(min-width: 576px) 150px, 45vw"
+                alt={p.titulo}
+                data-zoomable
+                data-zoom-src={c.ampliada}
+                class="sombra-1 h-auto w-full cursor-zoom-in rounded"
+                loading={primeiraCapaJa && i === 0 ? "eager" : "lazy"}
+                fetchpriority={primeiraCapaJa && i === 0 ? "high" : undefined}
+              />
+            )}
+          </div>
+          <div id={p.chave} class="w-full px-[15px] sm:w-2/3">
+            <div class="font-semibold">{p.titulo}</div>
+            <div>
+              {p.autores.map((a, k) => (
+                <>
+                  {k > 0 && ", "}
+                  {k > 0 && k === p.autores.length - 1 && (lingua === "pt" ? "e " : "and ")}
+                  {a.proprio ? <em class="border-b border-current not-italic">{a.nome}</em> : a.nome}
+                </>
+              ))}
+            </div>
+            {(p.veiculo || p.data) && (
+              <div>
+                {p.veiculo && <em>{p.veiculo}</em>}
+                {p.veiculo && p.data && ", "}
+                {p.data}
               </div>
-            </li>
-          );
-        })}
-      </ol>
-    </>
-  ))}
-</div>
+            )}
+            {p.nota && <div>{p.nota}</div>}
+            {p.infoHtml && <div class="[&_a]:underline [&_a]:underline-offset-[0.15em]" set:html={p.infoHtml} />}
+            <div class="flex flex-wrap gap-x-[10px]">
+              {p.resumo && (
+                <button type="button" class="botao-publicacao" aria-expanded="false" aria-controls={idResumo} data-resumo>
+                  Abs
+                </button>
+              )}
+              {p.links.map((l) => (
+                <a
+                  href={l.href}
+                  class="botao-publicacao"
+                  {...(l.href.includes("://") ? { rel: "external nofollow noopener", target: "_blank" } : { "data-astro-prefetch": "false" })}
+                >
+                  {l.rotulo}
+                </a>
+              ))}
+            </div>
+            {p.resumo && (
+              <div
+                id={idResumo}
+                class="max-h-0 overflow-hidden border border-dashed border-fundo text-justify text-sm transition-all duration-150 ease-in-out aria-[hidden=false]:max-h-[100em] aria-[hidden=false]:border-texto"
+                aria-hidden="true"
+              >
+                <p class="m-[10px] leading-[1.4em]">{p.resumo}</p>
+              </div>
+            )}
+          </div>
+        </div>
+      </li>
+    );
+  })}
+</ol>

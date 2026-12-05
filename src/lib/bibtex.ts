@@ -1,6 +1,6 @@
-// Leitura dos arquivos .bib de src/data/bibliography/ e montagem das entradas da página de publicações.
-// Reproduz o que o jekyll-scholar e o _layouts/bib.liquid do al-folio faziam: agrupar por ano (do mais
-// recente para o mais antigo), manter a ordem do arquivo dentro do ano e destacar o nome do autor do site.
+// Leitura dos arquivos .bib de src/data/bibliography/ e montagem das entradas da página de publicações,
+// separadas por categoria (preprints, artigos, relatórios, trabalhos acadêmicos) e, dentro de cada uma,
+// da mais recente para a mais antiga, com o nome do autor do site destacado.
 // Os .bib vêm do Zotero e só usam o LaTeX mínimo (\&, \%, \$ e chaves de proteção de maiúsculas);
 // se um dia aparecer acento em LaTeX ({\'a}), é preciso ampliar `limpaLatex`.
 
@@ -12,9 +12,37 @@ export interface Autor {
   proprio: boolean;
 }
 
+/** Seções da página, na ordem em que aparecem. */
+export const CATEGORIAS = {
+  preprint: { pt: "Preprints", en: "Preprints" },
+  artigo: { pt: "Artigos em periódicos", en: "Journal articles" },
+  capitulo: { pt: "Capítulos e trabalhos em eventos", en: "Book chapters and conference papers" },
+  relatorio: { pt: "Relatórios de pesquisa", en: "Research reports" },
+  academico: { pt: "Trabalhos acadêmicos", en: "Theses and student research" },
+  outro: { pt: "Outros trabalhos", en: "Other work" },
+} as const;
+export type Categoria = keyof typeof CATEGORIAS;
+
+/**
+ * Categoria de uma entrada: `pubstate = {preprint}` (o campo do biblatex para trabalho ainda não
+ * publicado) vale mais que o tipo; quando o preprint sair numa revista, basta tirar o campo e trocar o
+ * `journal`. De resto, decide o tipo da entrada (@article, @techreport, @mastersthesis...).
+ */
+function categoria(e: EntradaBruta): Categoria {
+  if (limpaLatex(e.campos.pubstate ?? "").toLowerCase() === "preprint") return "preprint";
+  if (e.tipo === "article") return "artigo";
+  if (["incollection", "inbook", "inproceedings", "conference"].includes(e.tipo)) return "capitulo";
+  if (["techreport", "report"].includes(e.tipo)) return "relatorio";
+  if (["thesis", "mastersthesis", "phdthesis"].includes(e.tipo)) return "academico";
+  return "outro";
+}
+
 export interface Publicacao {
   chave: string;
+  categoria: Categoria;
   ano: string;
+  /** Mês (1 a 12) ou 0, para ordenar dentro do ano. */
+  mes: number;
   titulo: string;
   autores: Autor[];
   veiculo: string;
@@ -161,13 +189,14 @@ function montaPublicacao(e: EntradaBruta, lingua: Lingua): Publicacao {
       return { nome: p.completo, proprio: p.sobrenome === PROPRIO.sobrenome && p.nome === PROPRIO.nome };
     });
 
-  // Como no jekyll-scholar, um campo `type` (ex.: "preprint") toma o lugar do tipo da entrada; com ele,
-  // o veículo não aparece, e quem diz o que é o trabalho é o campo `note`.
-  const tipo = c.type ? limpaLatex(c.type).toLowerCase() : e.tipo;
+  // Veículo: revista, livro ou evento, instituição do relatório ou escola da tese. O campo `type` das
+  // teses ("Dissertação de Mestrado") não aparece: quem diz o que é o trabalho é a seção da página.
   let veiculo = "";
+  const tipo = e.tipo;
   if (tipo === "article") veiculo = c.journal ?? "";
-  else if (["inproceedings", "incollection"].includes(tipo)) veiculo = c.booktitle ? `In ${c.booktitle}` : "";
+  else if (["inproceedings", "incollection", "inbook", "conference"].includes(tipo)) veiculo = c.booktitle ? `In ${c.booktitle}` : "";
   else if (["thesis", "mastersthesis", "phdthesis"].includes(tipo)) veiculo = c.school ?? "";
+  else if (["techreport", "report"].includes(tipo)) veiculo = c.institution ?? "";
   veiculo = limpaLatex(veiculo);
   if (c.location) veiculo = `${veiculo}, ${limpaLatex(c.location)}`;
 
@@ -189,7 +218,9 @@ function montaPublicacao(e: EntradaBruta, lingua: Lingua): Publicacao {
 
   return {
     chave: e.chave,
+    categoria: categoria(e),
     ano: c.year ?? "",
+    mes: mes + 1,
     titulo: tipografia(limpaLatex(c.title ?? "")),
     autores,
     veiculo,
@@ -203,13 +234,15 @@ function montaPublicacao(e: EntradaBruta, lingua: Lingua): Publicacao {
   };
 }
 
-/** Entradas de um .bib agrupadas por ano, do mais recente para o mais antigo. */
-export function publicacoesPorAno(texto: string, lingua: Lingua): { ano: string; itens: Publicacao[] }[] {
-  const grupos = new Map<string, Publicacao[]>();
-  for (const e of parseBib(texto)) {
-    const p = montaPublicacao(e, lingua);
-    if (!grupos.has(p.ano)) grupos.set(p.ano, []);
-    grupos.get(p.ano)!.push(p);
-  }
-  return [...grupos.entries()].sort(([a], [b]) => Number(b) - Number(a)).map(([ano, itens]) => ({ ano, itens }));
+/**
+ * Entradas de um .bib agrupadas por categoria (na ordem de CATEGORIAS, só as que têm entradas) e, dentro
+ * de cada uma, da mais recente para a mais antiga; no mesmo mês, vale a ordem do arquivo.
+ */
+export function publicacoesPorCategoria(texto: string, lingua: Lingua): { categoria: Categoria; titulo: string; itens: Publicacao[] }[] {
+  const lista = parseBib(texto)
+    .map((e) => montaPublicacao(e, lingua))
+    .sort((a, b) => Number(b.ano) - Number(a.ano) || b.mes - a.mes);
+  return (Object.keys(CATEGORIAS) as Categoria[])
+    .map((categoria) => ({ categoria, titulo: CATEGORIAS[categoria][lingua], itens: lista.filter((p) => p.categoria === categoria) }))
+    .filter((g) => g.itens.length > 0);
 }

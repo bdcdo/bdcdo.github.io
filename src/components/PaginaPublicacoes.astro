@@ -1,27 +1,29 @@
 ---
-// Publicações (/publications/ em português, /en/publications/ em inglês): preprints e trabalhos
-// publicados, lidos dos .bib em src/data/bibliography/; cada língua tem seu par de arquivos.
+// Publicações (/publications/ em português, /en/publications/ em inglês), lidas do .bib de cada língua
+// em src/data/bibliography/ e separadas em seções (preprints, artigos, relatórios...), com um índice
+// no topo. A seção de cada entrada sai do tipo dela no .bib (ver `categoria` em src/lib/bibtex.ts).
 import Base from "../layouts/Base.astro";
 import ListaPublicacoes from "./ListaPublicacoes.astro";
+import { publicacoesPorCategoria } from "../lib/bibtex";
 import type { Lingua } from "../lib/site";
-import preprintsPt from "../data/bibliography/preprints-pt.bib?raw";
-import refsPt from "../data/bibliography/refs-pt.bib?raw";
-import preprintsEn from "../data/bibliography/preprints-en.bib?raw";
-import refsEn from "../data/bibliography/refs-en.bib?raw";
+import bibPt from "../data/bibliography/publicacoes-pt.bib?raw";
+import bibEn from "../data/bibliography/publicacoes-en.bib?raw";
 
 interface Props {
   lingua: Lingua;
 }
 const { lingua } = Astro.props;
-const [preprints, refs] = lingua === "pt" ? [preprintsPt, refsPt] : [preprintsEn, refsEn];
+const secoes = publicacoesPorCategoria(lingua === "pt" ? bibPt : bibEn, lingua);
 const textos = {
   pt: {
     titulo: "Publicações",
+    indice: "Seções da página",
     descricao:
       "Artigos, preprints e relatórios de Bruno da Cunha de Oliveira sobre judicialização da saúde, NatJus, STF e pesquisa empírica em direito, com PDFs e resumos.",
   },
   en: {
     titulo: "Publications",
+    indice: "Page sections",
     descricao:
       "Articles, preprints and reports by Bruno da Cunha de Oliveira on health litigation, NatJus, the Brazilian Supreme Court and empirical legal research, with PDFs and abstracts.",
   },
@@ -30,9 +32,23 @@ const textos = {
 
 <Base lingua={lingua} outraVersao={lingua === "pt" ? "/en/publications/" : "/publications/"} titulo={textos.titulo} descricao={textos.descricao}>
   <h1 class="titulo-pagina">{textos.titulo}</h1>
-  <ListaPublicacoes bib={preprints} lingua={lingua} primeiraCapaJa />
-  <hr />
-  <ListaPublicacoes bib={refs} lingua={lingua} />
+  <nav aria-label={textos.indice} class="mb-2 font-sans text-[0.9375rem]">
+    <ul class="m-0 flex list-none flex-wrap gap-x-5 gap-y-1 p-0">
+      {secoes.map(({ categoria, titulo, itens }) => (
+        <li>
+          <a href={`#${categoria}`}>{titulo}</a> <span class="text-texto-claro">({itens.length})</span>
+        </li>
+      ))}
+    </ul>
+  </nav>
+  {secoes.map(({ categoria, titulo, itens }, s) => (
+    <section aria-labelledby={categoria}>
+      <h2 id={categoria} class="mt-10 mb-6 scroll-mt-20 border-t border-divisoria pt-4 text-[1.75rem] leading-[1.2] font-medium">
+        {titulo}
+      </h2>
+      <ListaPublicacoes itens={itens} lingua={lingua} primeiraCapaJa={s === 0} />
+    </section>
+  ))}
 </Base>
 
 <script>
