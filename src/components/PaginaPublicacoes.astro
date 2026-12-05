@@ -5,7 +5,7 @@
 import Base from "../layouts/Base.astro";
 import ListaPublicacoes from "./ListaPublicacoes.astro";
 import { publicacoesPorCategoria } from "../lib/bibtex";
-import type { Lingua } from "../lib/site";
+import { SITE, type Lingua } from "../lib/site";
 import bibPt from "../data/bibliography/publicacoes-pt.bib?raw";
 import bibEn from "../data/bibliography/publicacoes-en.bib?raw";
 
@@ -14,6 +14,15 @@ interface Props {
 }
 const { lingua } = Astro.props;
 const secoes = publicacoesPorCategoria(lingua === "pt" ? bibPt : bibEn, lingua);
+// Dados estruturados: a página como coleção dos trabalhos, cada um com autores, data, veículo e DOI.
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  name: lingua === "pt" ? "Publicações" : "Publications",
+  url: new URL(lingua === "pt" ? "/publications/" : "/en/publications/", SITE.url).href,
+  about: { "@type": "Person", name: SITE.nome, url: SITE.url },
+  hasPart: secoes.flatMap(({ itens }) => itens.map((p) => p.jsonLd)),
+};
 const textos = {
   pt: {
     titulo: "Publicações",
@@ -30,7 +39,13 @@ const textos = {
 }[lingua];
 ---
 
-<Base lingua={lingua} outraVersao={lingua === "pt" ? "/en/publications/" : "/publications/"} titulo={textos.titulo} descricao={textos.descricao}>
+<Base
+  lingua={lingua}
+  outraVersao={lingua === "pt" ? "/en/publications/" : "/publications/"}
+  titulo={textos.titulo}
+  descricao={textos.descricao}
+  jsonLd={jsonLd}
+>
   <h1 class="titulo-pagina">{textos.titulo}</h1>
   <nav aria-label={textos.indice} class="mb-2 font-sans text-[0.9375rem]">
     <ul class="m-0 flex list-none flex-wrap gap-x-5 gap-y-1 p-0">
@@ -52,12 +67,26 @@ const textos = {
 </Base>
 
 <script>
-  // Botões ABS: abrem e fecham o resumo que está logo abaixo (aria-hidden controla a transição no CSS).
-  for (const botao of document.querySelectorAll<HTMLButtonElement>("button[data-resumo]")) {
+  // Botões ABS e BIB: abrem e fecham o painel logo abaixo (aria-hidden controla a transição no CSS;
+  // inert tira do Tab os botões de um painel fechado).
+  for (const botao of document.querySelectorAll<HTMLButtonElement>("button[data-painel]")) {
     botao.addEventListener("click", () => {
       const aberto = botao.getAttribute("aria-expanded") !== "true";
+      const painel = document.getElementById(botao.getAttribute("aria-controls")!);
       botao.setAttribute("aria-expanded", String(aberto));
-      document.getElementById(botao.getAttribute("aria-controls")!)?.setAttribute("aria-hidden", String(!aberto));
+      painel?.setAttribute("aria-hidden", String(!aberto));
+      painel?.toggleAttribute("inert", !aberto);
+    });
+  }
+
+  // Copiar o BibTeX: o rótulo vira "✓" por um instante.
+  for (const botao of document.querySelectorAll<HTMLButtonElement>("button[data-copiar]")) {
+    botao.addEventListener("click", async () => {
+      const texto = document.getElementById(botao.dataset.copiar!)?.querySelector("code")?.textContent ?? "";
+      await navigator.clipboard.writeText(texto);
+      const rotulo = botao.textContent;
+      botao.textContent = "✓";
+      setTimeout(() => (botao.textContent = rotulo), 1500);
     });
   }
 

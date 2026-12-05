@@ -334,6 +334,19 @@ html.transicao-tema *::after {
 
 /* Botões das publicações (ABS, PDF, DOI...): uma classe só, em vez de repetir ~250 caracteres de
    utilitários em cada um dos 60 botões da página. */
+/* Resumo (ABS) e referência em BibTeX (BIB) das publicações: fechados, sem altura; abertos, com borda tracejada. */
+@utility painel-publicacao {
+  max-height: 0;
+  overflow: hidden;
+  border: 1px dashed var(--fundo);
+  font-size: var(--text-sm);
+  transition: all 150ms ease-in-out;
+  &[aria-hidden="false"] {
+    max-height: 100em;
+    border-color: var(--texto);
+  }
+}
+
 @utility botao-publicacao {
   @apply border-texto text-texto hover:border-tema hover:text-tema my-[6px] inline-block cursor-pointer rounded-[2px] border bg-transparent px-4 py-1 text-center font-sans text-[0.64rem] leading-[1.5] font-medium tracking-[0.04em] uppercase hover:no-underline;
 }

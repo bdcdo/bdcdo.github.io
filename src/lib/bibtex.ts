@@ -1,5 +1,5 @@
 // Leitura dos arquivos .bib de src/data/bibliography/ e montagem das entradas da página de publicações,
-// separadas por categoria (preprints, artigos, relatórios, trabalhos acadêmicos) e, dentro de cada uma,
+// separadas por categoria (preprints, artigos, relatórios, opinião...) e, dentro de cada uma,
 // da mais recente para a mais antiga, com o nome do autor do site destacado.
 // Os .bib vêm do Zotero e só usam o LaTeX mínimo (\&, \%, \$ e chaves de proteção de maiúsculas);
 // se um dia aparecer acento em LaTeX ({\'a}), é preciso ampliar `limpaLatex`.
@@ -19,6 +19,7 @@ export const CATEGORIAS = {
   capitulo: { pt: "Capítulos e trabalhos em eventos", en: "Book chapters and conference papers" },
   relatorio: { pt: "Relatórios de pesquisa", en: "Research reports" },
   academico: { pt: "Trabalhos acadêmicos", en: "Theses and student research" },
+  opiniao: { pt: "Artigos de opinião", en: "Op-eds" },
   outro: { pt: "Outros trabalhos", en: "Other work" },
 } as const;
 export type Categoria = keyof typeof CATEGORIAS;
@@ -30,6 +31,8 @@ export type Categoria = keyof typeof CATEGORIAS;
  */
 function categoria(e: EntradaBruta): Categoria {
   if (limpaLatex(e.campos.pubstate ?? "").toLowerCase() === "preprint") return "preprint";
+  // Artigo de jornal ou portal: entrysubtype = {newspaper}, como no biblatex.
+  if (e.tipo === "article" && limpaLatex(e.campos.entrysubtype ?? "").toLowerCase() === "newspaper") return "opiniao";
   if (e.tipo === "article") return "artigo";
   if (["incollection", "inbook", "inproceedings", "conference"].includes(e.tipo)) return "capitulo";
   if (["techreport", "report"].includes(e.tipo)) return "relatorio";
@@ -41,17 +44,30 @@ export interface Publicacao {
   chave: string;
   categoria: Categoria;
   ano: string;
-  /** Mês (1 a 12) ou 0, para ordenar dentro do ano. */
+  /** Mês (1 a 12) e dia, ou 0, para ordenar dentro do ano. */
   mes: number;
+  dia: number;
   titulo: string;
+  /** Subtítulo (nos artigos de opinião, a linha fina do jornal). */
+  subtitulo: string;
+  /** Tradução do título, mostrada entre colchetes (campo `titleaddon` do .bib em inglês). */
+  traducao: string;
+  /** Língua do trabalho (campo `language`), em código de HTML: "pt-BR" ou "en". */
+  linguaOriginal: string;
   autores: Autor[];
   veiculo: string;
   data: string;
+  /** Volume, número e páginas: "v. 25, n. 2, e0006" ou "vol. 21, no. 1, pp. 21–39". */
+  numeracao: string;
   nota: string;
   infoHtml: string;
   resumo: string;
   links: { rotulo: string; href: string }[];
   capa?: string;
+  /** A entrada em BibTeX, só com os campos de citação (botão BIB). */
+  bibtex: string;
+  /** Dados estruturados (schema.org) do trabalho, para o JSON-LD da página. */
+  jsonLd: Record<string, unknown>;
 }
 
 const MESES = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
@@ -202,7 +218,20 @@ function montaPublicacao(e: EntradaBruta, lingua: Lingua): Publicacao {
 
   const mes = c.month ? MESES.indexOf(c.month.toLowerCase().slice(0, 3)) : -1;
   const nomeMes = mes >= 0 ? (lingua === "pt" ? MESES_PT : MESES_EN)[mes] : "";
-  const data = [nomeMes, c.year].filter(Boolean).join(" ");
+  const dia = Number(c.day ?? 0);
+  const data =
+    lingua === "en" && dia && nomeMes ? `${nomeMes} ${dia}, ${c.year}` : [dia ? String(dia) : "", nomeMes, c.year].filter(Boolean).join(" ");
+
+  const paginas = c.pages ? limpaLatex(c.pages).replace(/-+/g, "\u2013") : "";
+  const numeracao = [
+    c.volume && `${lingua === "pt" ? "v." : "vol."} ${limpaLatex(c.volume)}`,
+    c.number && `${lingua === "pt" ? "n." : "no."} ${limpaLatex(c.number)}`,
+    // Número de artigo ("e0006") vai sem "p.".
+    paginas && (/^\d/.test(paginas) ? `${lingua === "pt" ? "p." : paginas.includes("\u2013") ? "pp." : "p."} ${paginas}` : paginas),
+  ]
+    .filter(Boolean)
+    .join(", ");
+  const linguaOriginal = /^en/i.test(c.language ?? "") ? "en" : "pt-BR";
 
   const links: Publicacao["links"] = [];
   if (c.doi) links.push({ rotulo: "DOI", href: `https://doi.org/${c.doi}` });
@@ -221,16 +250,100 @@ function montaPublicacao(e: EntradaBruta, lingua: Lingua): Publicacao {
     categoria: categoria(e),
     ano: c.year ?? "",
     mes: mes + 1,
+    dia,
     titulo: tipografia(limpaLatex(c.title ?? "")),
+    subtitulo: tipografia(limpaLatex(c.subtitle ?? "")),
+    traducao: tipografia(limpaLatex(c.titleaddon ?? "")),
+    linguaOriginal,
     autores,
     veiculo,
     data,
+    numeracao,
     nota: tipografia(limpaLatex(c.note ?? "")),
     infoHtml: c.additional_info ? markdownLinks(c.additional_info) : "",
     // No resumo, o site em Jekyll curvava só o apóstrofo e deixava as aspas retas.
     resumo: limpaLatex(c.abstract ?? "").replace(/'/g, "\u2019"),
     links,
     capa: c.preview,
+    bibtex: bibtex(e),
+    jsonLd: dadosEstruturados(e, autores, veiculo, linguaOriginal),
+  };
+}
+
+// Campos que vão para o BibTeX do botão BIB, nesta ordem; os do site (capa, PDF, resumo, notas) ficam de fora.
+const CAMPOS_BIBTEX = [
+  "title",
+  "subtitle",
+  "author",
+  "translator",
+  "journal",
+  "booktitle",
+  "school",
+  "institution",
+  "type",
+  "address",
+  "pubstate",
+  "year",
+  "month",
+  "day",
+  "volume",
+  "number",
+  "pages",
+  "doi",
+  "url",
+];
+
+/** A entrada como BibTeX para citar: só os campos de referência, com `html` virando `url`. */
+function bibtex(e: EntradaBruta): string {
+  const c: Record<string, string> = { ...e.campos, url: e.campos.url ?? e.campos.html ?? "" };
+  if (c.url && !c.url.includes("://")) delete c.url;
+  if (c.doi) delete c.url; // com DOI, o endereço é redundante
+  const linhas = CAMPOS_BIBTEX.filter((k) => c[k]).map(
+    (k) => `  ${k} = ${k === "month" && /^[a-z]{3}$/.test(c[k]) ? c[k] : `{${c[k].replace(/\s+/g, " ").trim()}}`}`,
+  );
+  const tipo = e.tipo === "article" && limpaLatex(e.campos.entrysubtype ?? "") === "newspaper" ? "article" : e.tipo;
+  return `@${tipo}{${e.chave},\n${linhas.join(",\n")}\n}`;
+}
+
+const TIPO_SCHEMA: Record<Categoria, string> = {
+  preprint: "ScholarlyArticle",
+  artigo: "ScholarlyArticle",
+  capitulo: "Chapter",
+  relatorio: "Report",
+  academico: "Thesis",
+  opiniao: "OpinionNewsArticle",
+  outro: "CreativeWork",
+};
+
+/** O trabalho em schema.org (o Google e outros buscadores leem esse JSON-LD). */
+function dadosEstruturados(e: EntradaBruta, autores: Autor[], veiculo: string, linguaOriginal: string): Record<string, unknown> {
+  const c = e.campos;
+  const cat = categoria(e);
+  const mes = c.month ? MESES.indexOf(c.month.toLowerCase().slice(0, 3)) + 1 : 0;
+  const pessoas = (campo?: string) =>
+    (campo ?? "")
+      .split(/\s+and\s+/)
+      .filter((a) => a.trim())
+      .map((a) => ({ "@type": "Person", name: parseAutor(a).completo }));
+  const doi = c.doi ? `https://doi.org/${c.doi}` : undefined;
+  const url = doi ?? (c.html?.includes("://") ? c.html : undefined);
+  return {
+    "@type": TIPO_SCHEMA[cat],
+    name: limpaLatex(c.title ?? ""),
+    ...(c.titleaddon && { alternateName: limpaLatex(c.titleaddon) }),
+    author: autores.map((a) => ({ "@type": "Person", name: a.nome })),
+    ...(c.translator && { translator: pessoas(c.translator) }),
+    datePublished: [c.year, mes && String(mes).padStart(2, "0"), c.day && c.day.padStart(2, "0")].filter(Boolean).join("-"),
+    inLanguage: linguaOriginal,
+    ...(veiculo && {
+      [cat === "academico" || cat === "relatorio" ? "sourceOrganization" : cat === "opiniao" ? "publisher" : "isPartOf"]: {
+        "@type": cat === "academico" || cat === "relatorio" || cat === "opiniao" ? "Organization" : "Periodical",
+        name: veiculo,
+      },
+    }),
+    ...(cat === "preprint" && { creativeWorkStatus: "Preprint" }),
+    ...(url && { url }),
+    ...(doi && { sameAs: doi }),
   };
 }
 
@@ -241,7 +354,7 @@ function montaPublicacao(e: EntradaBruta, lingua: Lingua): Publicacao {
 export function publicacoesPorCategoria(texto: string, lingua: Lingua): { categoria: Categoria; titulo: string; itens: Publicacao[] }[] {
   const lista = parseBib(texto)
     .map((e) => montaPublicacao(e, lingua))
-    .sort((a, b) => Number(b.ano) - Number(a.ano) || b.mes - a.mes);
+    .sort((a, b) => Number(b.ano) - Number(a.ano) || b.mes - a.mes || b.dia - a.dia);
   return (Object.keys(CATEGORIAS) as Categoria[])
     .map((categoria) => ({ categoria, titulo: CATEGORIAS[categoria][lingua], itens: lista.filter((p) => p.categoria === categoria) }))
     .filter((g) => g.itens.length > 0);
