@@ -4,11 +4,11 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /* Identidade a partir do template Typst neutro (typst-templates/slides/neutro): fundo branco, texto
-   em preto e cinza e o azul da paleta de Okabe e Ito como único acento. Newsreader no texto e nos
-   títulos; IBM Plex Sans na interface (classe font-sans). As famílias vêm do <Font> do Astro. */
+   em preto e cinza e o azul da paleta de Okabe e Ito como único acento. Literata no texto e nos
+   títulos; Schibsted Grotesk na interface (classe font-sans). As famílias vêm do <Font> do Astro. */
 @theme inline {
-  --font-serif: var(--fonte-newsreader);
-  --font-sans: var(--fonte-plex);
+  --font-serif: var(--fonte-texto);
+  --font-sans: var(--fonte-interface);
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   --color-fundo: var(--fundo);
   --color-texto: var(--texto);
@@ -24,13 +24,15 @@
 
 /* Escala tipográfica: todo tamanho de letra do site sai daqui. Cada --text-x vira a classe text-x do
    Tailwind, já com a entrelinha (--line-height) e o espaçamento entre letras (--letter-spacing).
-   Corpo de 20 px com entrelinha de 145% numa linha de 36rem (cerca de 60 caracteres da Newsreader);
-   no celular o corpo desce para 19 px. Serifa (Newsreader) no texto; sans (IBM Plex Sans) na interface. */
+   Corpo de 18 px com entrelinha de 145%; no celular, 17 px. A Literata tem a letra minúscula alta
+   (altura-x de 0,51 do corpo), então 18 px dela parecem 20 px de uma serifa comum: os tamanhos em
+   serifa são 10% menores do que seriam com a Newsreader, usada até 12/2026. Serifa (Literata) no
+   texto; sans (Schibsted Grotesk) na interface. */
 @theme {
-  --text-corpo: 1.25rem; /* 20 px: texto corrido do site inteiro */
+  --text-corpo: 1.125rem; /* 18 px: texto corrido do site inteiro */
   --text-corpo--line-height: 1.45;
-  --text-corpo-celular: 1.1875rem; /* 19 px, abaixo de 576 px de largura */
-  --text-detalhe: 1rem; /* 16 px, serifa: autores, veículo, resumo, notas de rodapé */
+  --text-corpo-celular: 1.0625rem; /* 17 px, abaixo de 576 px de largura */
+  --text-detalhe: 0.9375rem; /* 15 px, serifa: autores, veículo, resumo, notas de rodapé */
   --text-detalhe--line-height: 1.5;
   --text-interface: 0.9375rem; /* 15 px, sans: barra fixa, índice, tabelas */
   --text-interface--line-height: 1.5;
@@ -45,23 +47,23 @@
   --text-codigo: 0.875rem;
   --text-codigo--line-height: 1.6;
 
-  --text-h4: 1.2rem;
+  --text-h4: 1.125rem;
   --text-h4--line-height: 1.25;
-  --text-h3: 1.4rem;
+  --text-h3: 1.25rem;
   --text-h3--line-height: 1.25;
-  --text-h2: 1.75rem; /* seções, título dos posts na lista */
+  --text-h2: 1.5625rem; /* seções, título dos posts na lista */
   --text-h2--line-height: 1.2;
-  --text-h1: 2.5rem; /* h1 dentro do texto */
+  --text-h1: 2.25rem; /* h1 dentro do texto */
   --text-h1--line-height: 1.2;
-  --text-titulo: 2.75rem; /* título de página e de post */
+  --text-titulo: 2.5rem; /* título de página e de post */
   --text-titulo--line-height: 1.1;
   --text-titulo--letter-spacing: -0.015em;
-  --text-titulo-secao: 4rem; /* "Blog", "Hobbies" */
+  --text-titulo-secao: 3.5rem; /* "Blog", "Hobbies" */
   --text-titulo-secao--line-height: 1.1;
   --text-titulo-secao--letter-spacing: -0.02em;
-  --text-titulo-secao-celular: 3rem;
+  --text-titulo-secao-celular: 2.75rem;
 
-  --container-leitura: 50rem; /* linha de posts e resenhas: média de 89,5 caracteres por linha da Newsreader a 20 px (medida no post do blog, 12/2026) */
+  --container-leitura: 50rem; /* linha de posts e resenhas: média de 88,8 caracteres por linha da Literata a 18 px (medida no post do blog, 12/2026) */
   --container-post: 68rem; /* páginas de post: texto, vão e coluna das notas */
   --largura-notas: 14rem; /* coluna das notas na margem */
   --vao-notas: 2rem;

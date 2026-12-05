@@ -22,23 +22,27 @@ export default defineConfig({
   prefetch: { prefetchAll: true, defaultStrategy: "hover" },
   // Fontes baixadas do Google Fonts no build e servidas pelo próprio site (_astro/fonts/), com fontes
   // de reserva ajustadas às medidas de cada uma, para o texto não pular quando a fonte chega (CLS).
-  // Newsreader no texto e nos títulos; IBM Plex Sans (a do template Typst neutro) na interface:
-  // navegação, datas, tags, botões, tabelas e legendas.
+  // Literata no texto e nos títulos; Schibsted Grotesk na interface: navegação, datas, tags, botões,
+  // tabelas e legendas (escolha de 12/2026, pela skill escolha-de-fontes: fora das fontes usadas em
+  // excesso, com itálico de verdade e algarismos tabulares). A Literata vem com o eixo de tamanho
+  // óptico (opsz), para o desenho se ajustar ao tamanho da letra; sem pedir o eixo, o Google manda um
+  // corte fixo.
   fonts: [
     {
       provider: fontProviders.google(),
-      name: "Newsreader",
-      cssVariable: "--fonte-newsreader",
-      weights: ["200 800"],
+      name: "Literata",
+      cssVariable: "--fonte-texto",
+      weights: ["400 600"],
       styles: ["normal", "italic"],
       subsets: ["latin"],
       fallbacks: ["Georgia", "serif"],
+      options: { experimental: { variableAxis: { opsz: [["7", "72"]] } } },
     },
     {
       provider: fontProviders.google(),
-      name: "IBM Plex Sans",
-      cssVariable: "--fonte-plex",
-      weights: ["400", "500", "600"],
+      name: "Schibsted Grotesk",
+      cssVariable: "--fonte-interface",
+      weights: ["400 600"],
       styles: ["normal"],
       subsets: ["latin"],
       fallbacks: ["Arial", "sans-serif"],

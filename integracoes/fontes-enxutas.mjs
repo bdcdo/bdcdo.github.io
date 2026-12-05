@@ -5,7 +5,8 @@
 //   3. dá a cada arquivo um nome novo, com o hash do conteúdo, e troca o nome no CSS embutido e nos
 //      <link rel="preload"> de todas as páginas. Como _astro/ tem cache de um ano (public/_headers),
 //      uma fonte recortada de outro jeito num build futuro não pode ficar com o nome da antiga.
-// Em 12/2026, Newsreader (normal e itálico) e IBM Plex Sans caíram de 162 KB para cerca de 70 KB.
+// Em 12/2026, Newsreader (normal e itálico) e IBM Plex Sans caíram de 162 KB para cerca de 70 KB; com a
+// Literata (normal e itálico, com o eixo de tamanho óptico) e a Schibsted Grotesk, ficaram em cerca de 147 KB.
 // Se o CSS passar a usar um peso fora de PESOS, ampliar a faixa aqui.
 import { createHash } from "node:crypto";
 import { readFile, readdir, rename, writeFile } from "node:fs/promises";
