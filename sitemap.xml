@@ -1,1 +1,12 @@
-<?xml version="1.0" encoding="UTF-8"?> <urlset xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd" xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"> <url> <loc>https://brunodcdo.com.br/blog/2024/site-pt1/</loc> <lastmod>2024-09-03T18:41:00+00:00</lastmod> </url> <url> <loc>https://brunodcdo.com.br/</loc> </url> <url> <loc>https://brunodcdo.com.br/publications/</loc> </url> <url> <loc>https://brunodcdo.com.br/blog/tag/programa%C3%A7%C3%A3o/</loc> </url> <url> <loc>https://brunodcdo.com.br/blog/category/experi%C3%AAncias/</loc> </url> <url> <loc>https://brunodcdo.com.br/blog/2024/</loc> </url> <url> <loc>https://brunodcdo.com.br/blog/</loc> </url> </urlset>
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://brunodcdo.com.br/</loc></url>
+  <url><loc>https://brunodcdo.com.br/publications/</loc></url>
+  <url><loc>https://brunodcdo.com.br/en/</loc></url>
+  <url><loc>https://brunodcdo.com.br/en/publications/</loc></url>
+  <url><loc>https://brunodcdo.com.br/blog/</loc></url>
+  <url><loc>https://brunodcdo.com.br/en/blog/</loc></url>
+  <url><loc>https://brunodcdo.com.br/blog/como-hackear-modelos-de-linguagem/</loc><lastmod>2025-06-06</lastmod></url>
+  <url><loc>https://brunodcdo.com.br/blog/tag/inteligencia-artificial/</loc></url>
+  <url><loc>https://brunodcdo.com.br/blog/tag/modelos-de-linguagem/</loc></url>
+</urlset>
