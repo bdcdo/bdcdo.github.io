@@ -1,0 +1,165 @@
+---
+// Publicações de uma seção, no desenho do al-folio: capa à esquerda (link para o trabalho: a página na
+// revista, no repositório ou no jornal; sem ela, o DOI ou o PDF) e, ao lado, título (e, na página em inglês, a tradução entre
+// colchetes), autores, veículo, numeração, data, notas e botões. ABS e BIB abrem e fecham o resumo e a
+// referência em BibTeX pelo script de PaginaPublicacoes.astro (um só para a página toda). O resumo
+// fechado usa hidden="until-found": a busca do navegador (Ctrl+F) acha o texto e abre o painel. O BibTeX
+// fica com hidden comum, porque repete o título e os autores, que já estão à vista. Nos artigos de
+// opinião, a capa é o logo do veículo (src/assets/publication_preview/logo-*.jpg). Entrada sem capa: a
+// coluna some no celular e fica vazia no computador, para o texto alinhar com o das outras seções.
+import { Picture } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import type { Lingua, Publicacao } from "../lib/bibtex";
+
+interface Props {
+  itens: Publicacao[];
+  lingua: Lingua;
+  /** Carrega a primeira capa sem esperar (só a seção que aparece primeiro na página). */
+  primeiraCapaJa?: boolean;
+}
+
+const { itens, lingua, primeiraCapaJa = false } = Astro.props;
+const textos = {
+  pt: { copiar: "Copiar", copiado: "Copiado", falhou: "Não foi possível copiar" },
+  en: { copiar: "Copy", copiado: "Copied", falhou: "Could not copy" },
+}[lingua];
+
+/** Antes do autor k de n: "A, B e C" em português; "A and B" e "A, B, and C" em inglês. */
+function separador(k: number, n: number): string {
+  if (k === 0) return "";
+  if (k < n - 1) return ", ";
+  return lingua === "pt" ? " e " : n > 2 ? ", and " : " and ";
+}
+const capas = import.meta.glob<{ default: ImageMetadata }>("../assets/publication_preview/*.{jpg,jpeg,png}", { eager: true });
+
+function capa(nome?: string) {
+  if (!nome) return undefined;
+  const mod = capas[`../assets/publication_preview/${nome}`];
+  if (!mod) throw new Error(`Capa não encontrada em src/assets/publication_preview/: ${nome}`);
+  return mod.default;
+}
+
+/** Para onde a capa leva: a página do trabalho (HTML) e, sem ela, o DOI ou o PDF. */
+function destino(p: Publicacao) {
+  return ["HTML", "DOI", "PDF"].map((r) => p.links.find((l) => l.rotulo === r)).find(Boolean);
+}
+---
+
+<ol class="m-0 list-none p-0">
+  {itens.map((p, i) => {
+    const c = capa(p.capa);
+    const d = destino(p);
+    const idResumo = `resumo-${p.chave}`;
+    const idBib = `bib-${p.chave}`;
+    // Nos artigos de opinião, a "capa" é o logo do veículo.
+    const logo = p.categoria === "opiniao";
+    const outraLingua = p.linguaOriginal !== (lingua === "pt" ? "pt-BR" : "en") ? p.linguaOriginal : undefined;
+    return (
+      <li class="mb-4 border-l-[3px] border-transparent pl-4 transition-colors duration-300 hover:border-tema">
+        <div class="-mx-margem flex flex-wrap">
+          <div class:list={["mb-3 w-1/2 px-margem sm:mb-2 sm:w-1/6", !c && "max-sm:hidden"]}>
+            {c && (
+              // Atalho para quem usa o mouse ou o dedo: o mesmo destino do botão HTML (ou DOI, ou PDF) logo
+              // ao lado. Fora do Tab e do leitor de tela, para não repetir o link do botão.
+              <a
+                href={d?.href}
+                tabindex="-1"
+                aria-hidden="true"
+                class="block rounded"
+                {...(d?.href.includes("://") ? { rel: "external nofollow noopener", target: "_blank" } : { "data-astro-prefetch": "false" })}
+              >
+                <Picture
+                  src={c}
+                  formats={["avif"]}
+                  fallbackFormat="webp"
+                  widths={[200, 400]}
+                  width={400}
+                  sizes="(min-width: 576px) 150px, 45vw"
+                  alt={logo ? p.veiculo : p.titulo}
+                  class="sombra-1 h-auto w-full rounded"
+                  loading={primeiraCapaJa && i === 0 ? "eager" : "lazy"}
+                  fetchpriority={primeiraCapaJa && i === 0 ? "high" : undefined}
+                />
+              </a>
+            )}
+          </div>
+          <div id={p.chave} class="w-full px-margem sm:w-2/3">
+            <div>
+              <span class="font-medium" lang={outraLingua}>
+                {p.titulo}
+              </span>
+              {p.traducao && <span class="text-texto-claro">{` [${p.traducao}]`}</span>}
+            </div>
+            {p.subtitulo && (
+              <div class="text-texto-claro" lang={outraLingua}>
+                {p.subtitulo}
+              </div>
+            )}
+            <div class="mt-1 text-detalhe">
+              {p.autores.map((a, k) => (
+                <>
+                  {separador(k, p.autores.length)}
+                  {a.proprio ? <em class="border-b border-current not-italic">{a.nome}</em> : a.nome}
+                </>
+              ))}
+            </div>
+            {(p.veiculo || p.data) && (
+              <div class="text-detalhe">
+                {p.veiculo && <em>{p.veiculo}</em>}
+                {[p.veiculo && p.numeracao, p.data].filter(Boolean).map((t) => `, ${t}`)}
+              </div>
+            )}
+            {p.nota && <div class="text-detalhe">{p.nota}</div>}
+            {p.infoHtml && <div class="text-detalhe [&_a]:underline [&_a]:underline-offset-[0.15em]" set:html={p.infoHtml} />}
+            <div class="flex flex-wrap gap-x-[10px]">
+              {p.resumo && (
+                <button type="button" class="botao-publicacao" aria-expanded="false" aria-controls={idResumo} data-painel>
+                  Abs
+                </button>
+              )}
+              <button type="button" class="botao-publicacao" aria-expanded="false" aria-controls={idBib} data-painel>
+                Bib
+              </button>
+              {p.links.map((l) => (
+                <a
+                  href={l.href}
+                  class="botao-publicacao"
+                  {...(l.href.includes("://") ? { rel: "external nofollow noopener", target: "_blank" } : { "data-astro-prefetch": "false" })}
+                >
+                  {l.rotulo}
+                </a>
+              ))}
+            </div>
+            {p.resumo && (
+              // Borda e espaçamento ficam no filho: no elemento com hidden="until-found", sobrariam à vista.
+              <div id={idResumo} class="painel-publicacao" hidden="until-found">
+                <div class="painel-moldura text-justify">
+                  <p class="m-[10px]">{p.resumo}</p>
+                </div>
+              </div>
+            )}
+            <div id={idBib} class="painel-publicacao" hidden>
+              <div class="painel-moldura relative">
+                <pre class="m-0 p-[10px] pr-20 text-codigo break-words whitespace-pre-wrap"><code id={`${idBib}-codigo`}>{p.bibtex}</code></pre>
+                <div class="absolute top-2 right-2 flex items-center gap-2">
+                  {/* Aviso de "copiado" ou de falha: o mesmo texto aparece na tela e é lido pelo leitor de tela. */}
+                  <span class="font-sans text-meta text-texto-claro" role="status"></span>
+                  <button
+                    type="button"
+                    class="botao-publicacao bg-fundo!"
+                    command="--copiar"
+                    commandfor={`${idBib}-codigo`}
+                    data-copiado={textos.copiado}
+                    data-falhou={textos.falhou}
+                  >
+                    {textos.copiar}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </li>
+    );
+  })}
+</ol>

@@ -1,0 +1,66 @@
+---
+import NotasNaMargem from "../../../components/NotasNaMargem.astro";
+// Página de uma resenha: /hobbies/livros/<arquivo>/ ou /hobbies/filmes/<arquivo>/.
+import { Picture, getImage } from "astro:assets";
+import { render } from "astro:content";
+import Base from "../../../layouts/Base.astro";
+import Estrelas from "../../../components/Estrelas.astro";
+import { TIPOS_RESENHA, dataPorExtenso, resenhas, urlTipoResenha } from "../../../lib/conteudo";
+
+export async function getStaticPaths() {
+  return (await resenhas()).map((r) => ({ params: { tipo: TIPOS_RESENHA[r.data.tipo].rota, id: r.id }, props: { r } }));
+}
+
+const { r } = Astro.props;
+const { tipo, titulo, autoria, ano, nota, data, capa } = r.data;
+const t = TIPOS_RESENHA[tipo];
+const { Content } = await render(r);
+const imagemOg = capa ? (await getImage({ src: capa, width: 800, format: "jpg" })).src : undefined;
+---
+
+<Base
+  titulo={`${titulo} (${t.singular.toLowerCase()})`}
+  descricao={`Resenha de ${titulo} (${ano}), ${t.autoria} ${autoria}.`}
+  imagem={imagemOg}
+  tipoOg="article"
+  larga
+>
+  <article lang="pt-BR">
+    <div class="grade-leitura">
+      <p class="mb-4 font-sans text-meta text-texto-claro">
+        <a href="/hobbies/">Hobbies</a> · <a href={urlTipoResenha(tipo)}>{t.plural}</a>
+      </p>
+      <div class="mb-8 flex flex-wrap gap-x-[30px] border-b border-divisoria pb-4">
+        {capa && (
+          <div class="mb-4 w-1/2 sm:w-[168px]">
+            <Picture
+              src={capa}
+              formats={["avif"]}
+              fallbackFormat="webp"
+              widths={[300, 600]}
+              width={600}
+              sizes="(min-width: 576px) 168px, 50vw"
+              alt={`Capa de ${titulo}`}
+              class="sombra-1 h-auto w-full rounded"
+              loading="eager"
+            />
+          </div>
+        )}
+        <header class="mb-4 w-full sm:flex-1">
+          <h1 class="titulo-pagina">{titulo}</h1>
+          <p>
+            {t.singular} ({ano}), {t.autoria} {autoria}
+          </p>
+          <p>
+            <Estrelas nota={nota} />
+          </p>
+          <p class="font-sans text-meta text-texto-claro">Resenha de {dataPorExtenso(data)}</p>
+        </header>
+      </div>
+    </div>
+    <div class="prosa texto-longo">
+      <Content />
+    </div>
+    <NotasNaMargem />
+  </article>
+</Base>

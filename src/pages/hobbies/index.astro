@@ -1,0 +1,17 @@
+---
+// Hobbies: todas as resenhas de livros e filmes.
+import Base from "../../layouts/Base.astro";
+import CabecalhoSecao from "../../components/CabecalhoSecao.astro";
+import FiltroHobbies from "../../components/FiltroHobbies.astro";
+import ListaResenhas from "../../components/ListaResenhas.astro";
+import { resenhas } from "../../lib/conteudo";
+
+const lista = await resenhas();
+---
+
+<Base titulo="Hobbies" descricao="Resenhas de livros e filmes de Bruno da Cunha de Oliveira." semIndice={lista.length === 0}>
+  <CabecalhoSecao titulo="Hobbies">
+    <FiltroHobbies atual="tudo" />
+  </CabecalhoSecao>
+  <ListaResenhas lista={lista} />
+</Base>

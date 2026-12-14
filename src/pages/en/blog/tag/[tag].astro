@@ -1,0 +1,10 @@
+---
+import PaginaTagBlog from "../../../../components/PaginaTagBlog.astro";
+import { postsPorTag } from "../../../../lib/conteudo";
+
+export async function getStaticPaths() {
+  return [...(await postsPorTag("en")).entries()].map(([tag, { nome, lista }]) => ({ params: { tag }, props: { nome, lista } }));
+}
+---
+
+<PaginaTagBlog lingua="en" {...Astro.props} />

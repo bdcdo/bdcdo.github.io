@@ -1,0 +1,30 @@
+---
+// Resenhas de um tipo: /hobbies/livros/ e /hobbies/filmes/.
+import Base from "../../../layouts/Base.astro";
+import CabecalhoSecao from "../../../components/CabecalhoSecao.astro";
+import FiltroHobbies from "../../../components/FiltroHobbies.astro";
+import ListaResenhas from "../../../components/ListaResenhas.astro";
+import { TIPOS_RESENHA, resenhas } from "../../../lib/conteudo";
+
+export async function getStaticPaths() {
+  const todas = await resenhas();
+  return (Object.keys(TIPOS_RESENHA) as (keyof typeof TIPOS_RESENHA)[]).map((tipo) => ({
+    params: { tipo: TIPOS_RESENHA[tipo].rota },
+    props: { tipo, lista: todas.filter((r) => r.data.tipo === tipo) },
+  }));
+}
+
+const { tipo, lista } = Astro.props;
+const { plural } = TIPOS_RESENHA[tipo];
+---
+
+<Base
+  titulo={`Hobbies: ${plural.toLowerCase()}`}
+  descricao={`Resenhas de ${plural.toLowerCase()} de Bruno da Cunha de Oliveira.`}
+  semIndice={lista.length === 0}
+>
+  <CabecalhoSecao titulo="Hobbies">
+    <FiltroHobbies atual={tipo} />
+  </CabecalhoSecao>
+  <ListaResenhas lista={lista} />
+</Base>

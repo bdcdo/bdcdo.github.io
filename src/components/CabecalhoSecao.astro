@@ -1,0 +1,13 @@
+---
+// Cabeçalho das páginas de seção (Blog, Hobbies): o mesmo título das outras páginas (titulo-pagina),
+// com o que vier no slot (filtro, descrição da tag) embaixo e um fio separando da lista.
+interface Props {
+  titulo: string;
+}
+const { titulo } = Astro.props;
+---
+
+<div class="border-b border-divisoria pb-6">
+  <h1 class="titulo-pagina">{titulo}</h1>
+  <slot />
+</div>

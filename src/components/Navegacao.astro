@@ -1,0 +1,95 @@
+---
+// Barra de navegação fixa no topo: nome (fora da página inicial), links, troca de língua (quando a
+// página existe nas duas) e botão de tema. Uma lista só, em dois arranjos: em linha, quando tudo cabe
+// numa linha, e, quando não cabe, atrás do botão de menu, num popover nativo (abre e fecha sem
+// JavaScript, fecha com Esc ou com um toque fora). Não há ponto de quebra fixo: o script de Base.astro
+// mede a linha e põe .menu-em-linha no cabeçalho quando ela cabe, de modo que um item novo no menu ou
+// a letra ampliada pelo leitor mudam o ponto sozinhos. Sem JavaScript, fica o arranjo do botão.
+import Icone from "./Icone";
+import { moonFilled, sunFilled } from "../lib/icones";
+import type { ItemMenu } from "../lib/site";
+
+interface Props {
+  itens: ItemMenu[];
+  atual: string;
+  nome: string;
+  /** Página inicial na língua da página ("/" ou "/en/"). */
+  inicio: string;
+  mostraNome: boolean;
+  /** Link para a mesma página na outra língua, quando ela existe. */
+  outraLingua?: { href: string; hreflang: string; rotulo: string; titulo: string };
+  /** Texto lido do botão de tema, a ação de cada lado. */
+  tema: { paraEscuro: string; paraClaro: string };
+}
+
+const { itens, atual, nome, inicio, mostraNome, outraLingua, tema } = Astro.props;
+const ativo = (href: string) => (href === inicio ? atual === inicio : atual.startsWith(href));
+---
+
+<div id="linha-menu" class="mx-auto flex w-full max-w-site flex-wrap items-center px-margem">
+  {mostraNome && (
+    <a href={inicio} class="py-[5px] font-serif text-h3 font-medium max-sm:text-h4 text-texto hover:no-underline">
+      {nome}
+    </a>
+  )}
+  <button
+    type="button"
+    id="botao-menu"
+    class="botao-menu group ml-auto flex cursor-pointer flex-col justify-center px-3 py-1"
+    popovertarget="menu-principal"
+    aria-controls="menu-principal"
+    aria-label="Menu"
+  >
+    {/* As três barras viram um X com o menu aberto (só sem a preferência por menos movimento). */}
+    <span class="barra-menu mb-1"></span>
+    <span class="barra-menu mb-1"></span>
+    <span class="barra-menu"></span>
+  </button>
+  <ul id="menu-principal" class="menu-principal" popover="auto">
+    {itens.map((item) => (
+      <li>
+        <a
+          href={item.href}
+          aria-current={ativo(item.href) ? "page" : undefined}
+          class:list={["block p-2 text-texto hover:text-tema hover:no-underline", ativo(item.href) && "font-semibold"]}
+        >
+          {item.rotulo}
+        </a>
+      </li>
+    ))}
+    {outraLingua && (
+      <li>
+        {/* O nome lido pelo leitor de tela começa pelo texto visível ("EN, English version"). */}
+        <a
+          href={outraLingua.href}
+          hreflang={outraLingua.hreflang}
+          lang={outraLingua.hreflang}
+          title={outraLingua.titulo}
+          aria-label={`${outraLingua.rotulo}, ${outraLingua.titulo}`}
+          class="block p-2 text-rotulo font-semibold text-texto-claro hover:text-tema hover:no-underline"
+        >
+          {outraLingua.rotulo}
+        </a>
+      </li>
+    )}
+    <li class="flex justify-end">
+      <!-- Dois estados: o tema do sistema e o oposto dele. O ícone mostra o tema atual (sol no claro, lua
+           no escuro) e o texto lido diz a ação; o CSS mostra só o lado do tema atual (html[data-theme],
+           que o script do <head> define antes da primeira pintura), sem depender de JavaScript. -->
+      <button
+        type="button"
+        id="botao-tema"
+        class="cursor-pointer border-0 bg-transparent p-0 pt-[3px] pl-[10px] leading-6 text-texto hover:text-tema"
+      >
+        <span class="icone-tema" data-tema="light">
+          <Icone icone={sunFilled} />
+          <span class="sr-only">{tema.paraEscuro}</span>
+        </span>
+        <span class="icone-tema" data-tema="dark">
+          <Icone icone={moonFilled} />
+          <span class="sr-only">{tema.paraClaro}</span>
+        </span>
+      </button>
+    </li>
+  </ul>
+</div>

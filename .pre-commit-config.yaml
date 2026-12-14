@@ -5,11 +5,11 @@ repos:
     rev: v4.3.0
     hooks:
       - id: trailing-whitespace
+        exclude: \.md$ # quebra de linha forçada no Markdown usa dois espaços no fim
       - id: end-of-file-fixer
       - id: check-yaml
       - id: check-added-large-files
-  # Os mesmos checks dos workflows prettier.yml e icones.yml, em poucos segundos.
-  # Pedem `npm ci` e `uv` instalados antes.
+  # O mesmo check do workflow prettier.yml, em poucos segundos. Pede `npm ci` antes.
   - repo: local
     hooks:
       - id: prettier
@@ -17,9 +17,3 @@ repos:
         entry: npx --no-install prettier --check --ignore-unknown
         language: system
         types: [text]
-      - id: subconjunto-icones
-        name: fontes de ícone em dia
-        entry: uv run bin/subconjunto-icones.py --check
-        language: system
-        pass_filenames: false
-        always_run: true

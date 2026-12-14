@@ -1,0 +1,41 @@
+---
+// Um post na lista do blog: título, subtítulo, tempo de leitura, data e tags. Os rótulos saem na língua
+// da página; um post na outra língua (o original ainda sem tradução) leva lang e hreflang próprios.
+import LinhaTags from "./LinhaTags.astro";
+import { dataPorExtenso, linguaPost, minutosDeLeitura, urlPost, type Post } from "../lib/conteudo";
+import { TEXTOS, type Lingua } from "../lib/site";
+
+interface Props {
+  post: Post;
+  /** Língua da página onde a lista aparece. */
+  lingua: Lingua;
+}
+const { post, lingua } = Astro.props;
+const { titulo, subtitulo, data, tags, publicadoOriginalmente } = post.data;
+const textos = TEXTOS[lingua].blog;
+const linguaDoPost = linguaPost(post);
+const outraLingua = linguaDoPost !== lingua ? TEXTOS[linguaDoPost].htmlLang : undefined;
+---
+
+<li class="border-b border-divisoria py-8">
+  <h2 class="mb-2 text-h2 font-medium" lang={outraLingua}>
+    <a href={urlPost(post)} hreflang={outraLingua} class="text-texto hover:text-tema hover:no-underline">
+      {titulo}
+    </a>
+  </h2>
+  {subtitulo && (
+    <p class="mb-4" lang={outraLingua}>
+      {subtitulo}
+    </p>
+  )}
+  <p class="font-sans text-meta text-texto-claro">
+    {textos.minutos(minutosDeLeitura(post.body))} <span class="mx-2">&middot;</span>
+    {dataPorExtenso(data, lingua)}
+    {publicadoOriginalmente && (
+      <>
+        <span class="mx-2">&middot;</span> {textos.publicadoAntes(publicadoOriginalmente.veiculo)}
+      </>
+    )}
+  </p>
+  <LinhaTags tags={tags} lingua={linguaDoPost} class="mb-4" />
+</li>

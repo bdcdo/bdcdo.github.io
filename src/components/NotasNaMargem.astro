@@ -1,0 +1,51 @@
+---
+// Arruma as notas na margem (.nota-margem, ver global.css) quando duas ou mais se sobrepõem. Cada nota
+// começa na altura da sua chamada; as que se encostam formam um grupo, e o grupo é posto onde o
+// deslocamento total das notas é o menor possível (a média das posições pedidas), com 12 px entre
+// elas: uma nota sobe um pouco e a outra desce um pouco. Grupos que passam a se encostar se juntam.
+// Só move as notas (transform), nunca o texto. Sem notas na página, não faz nada.
+---
+
+<script is:inline>
+  (() => {
+    const notas = [...document.querySelectorAll(".texto-longo .nota-margem")];
+    if (!notas.length) return;
+    const VAO = 12;
+    const arrumar = () => {
+      for (const n of notas) n.style.transform = "";
+      if (getComputedStyle(notas[0]).position !== "absolute") return;
+      const grupos = [];
+      for (const n of notas) {
+        const r = n.getBoundingClientRect();
+        grupos.push({ itens: [{ n, y: r.top, h: r.height }], topo: r.top, altura: r.height });
+        while (grupos.length > 1) {
+          const [a, b] = grupos.slice(-2);
+          if (a.topo + a.altura + VAO <= b.topo) break;
+          const itens = [...a.itens, ...b.itens];
+          let desloc = 0;
+          let soma = 0;
+          for (const x of itens) {
+            soma += x.y - desloc;
+            desloc += x.h + VAO;
+          }
+          grupos.splice(-2, 2, { itens, topo: soma / itens.length, altura: desloc - VAO });
+        }
+      }
+      for (const g of grupos) {
+        let y = g.topo;
+        for (const x of g.itens) {
+          x.n.style.transform = `translateY(${y - x.y}px)`;
+          y += x.h + VAO;
+        }
+      }
+    };
+    let pedido = 0;
+    const pedir = () => {
+      cancelAnimationFrame(pedido);
+      pedido = requestAnimationFrame(arrumar);
+    };
+    arrumar();
+    document.fonts.ready.then(pedir);
+    addEventListener("resize", pedir);
+  })();
+</script>
