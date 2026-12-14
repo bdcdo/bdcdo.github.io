@@ -2,7 +2,7 @@
 // Publicações de uma seção, no desenho do al-folio: capa à esquerda (link para o trabalho: a página na
 // revista, no repositório ou no jornal; sem ela, o DOI ou o PDF) e, ao lado, título (e, na página em inglês, a tradução entre
 // colchetes), autores, veículo, numeração, data, notas e botões. ABS e BIB abrem e fecham o resumo e a
-// referência em BibTeX pelo script de PaginaPublicacoes.astro (um só para a página toda). O resumo
+// referência em BibTeX, e ABNT, a referência na NBR 6023 (src/lib/bibtex.ts), pelo script de PaginaPublicacoes.astro (um só para a página toda). O resumo
 // fechado usa hidden="until-found": a busca do navegador (Ctrl+F) acha o texto e abre o painel. O BibTeX
 // fica com hidden comum, porque repete o título e os autores, que já estão à vista. Nos artigos de
 // opinião, a capa é o logo do veículo (src/assets/publication_preview/logo-*.jpg). Entrada sem capa: a
@@ -20,8 +20,8 @@ interface Props {
 
 const { itens, lingua, primeiraCapaJa = false } = Astro.props;
 const textos = {
-  pt: { copiar: "Copiar", copiado: "Copiado", falhou: "Não foi possível copiar" },
-  en: { copiar: "Copy", copiado: "Copied", falhou: "Could not copy" },
+  pt: { copiar: "Copiar", copiado: "Copiado", erro: "Erro", falhou: "Não foi possível copiar" },
+  en: { copiar: "Copy", copiado: "Copied", erro: "Failed", falhou: "Could not copy" },
 }[lingua];
 
 /** Antes do autor k de n: "A, B e C" em português; "A and B" e "A, B, and C" em inglês. */
@@ -51,6 +51,7 @@ function destino(p: Publicacao) {
     const d = destino(p);
     const idResumo = `resumo-${p.chave}`;
     const idBib = `bib-${p.chave}`;
+    const idAbnt = `abnt-${p.chave}`;
     // Nos artigos de opinião, a "capa" é o logo do veículo.
     const logo = p.categoria === "opiniao";
     const outraLingua = p.linguaOriginal !== (lingua === "pt" ? "pt-BR" : "en") ? p.linguaOriginal : undefined;
@@ -120,6 +121,9 @@ function destino(p: Publicacao) {
               <button type="button" class="botao-publicacao" aria-expanded="false" aria-controls={idBib} data-painel>
                 Bib
               </button>
+              <button type="button" class="botao-publicacao" aria-expanded="false" aria-controls={idAbnt} data-painel>
+                ABNT
+              </button>
               {p.links.map((l) => (
                 <a
                   href={l.href}
@@ -139,17 +143,39 @@ function destino(p: Publicacao) {
               </div>
             )}
             <div id={idBib} class="painel-publicacao" hidden>
-              <div class="painel-moldura relative">
-                <pre class="m-0 p-[10px] pr-20 text-codigo break-words whitespace-pre-wrap"><code id={`${idBib}-codigo`}>{p.bibtex}</code></pre>
-                <div class="absolute top-2 right-2 flex items-center gap-2">
-                  {/* Aviso de "copiado" ou de falha: o mesmo texto aparece na tela e é lido pelo leitor de tela. */}
-                  <span class="font-sans text-meta text-texto-claro" role="status"></span>
+              <div class="painel-moldura">
+                <pre class="m-0 p-[10px] pb-0 text-codigo break-words whitespace-pre-wrap"><code id={`${idBib}-codigo`}>{p.bibtex}</code></pre>
+                <div class="flex items-center justify-end gap-2 px-[10px] pb-2">
+                  {/* O botão mostra "Copiado ✓" ou "Erro" por um instante; o aviso completo vai para o leitor de tela. */}
+                  <span class="sr-only" role="status"></span>
                   <button
                     type="button"
-                    class="botao-publicacao bg-fundo!"
+                    class="botao-publicacao data-[copiado]:border-tema data-[copiado]:text-tema"
                     command="--copiar"
                     commandfor={`${idBib}-codigo`}
                     data-copiado={textos.copiado}
+                    data-erro={textos.erro}
+                    data-falhou={textos.falhou}
+                  >
+                    {textos.copiar}
+                  </button>
+                </div>
+              </div>
+            </div>
+            {/* ABNT: copiada com a formatação (o negrito chega ao Word e ao Google Docs) e, onde o navegador
+                não deixa, como texto simples. */}
+            <div id={idAbnt} class="painel-publicacao" hidden>
+              <div class="painel-moldura">
+                <p class="m-0 p-[10px] pb-0" id={`${idAbnt}-texto`} data-rico set:html={p.abnt} />
+                <div class="flex items-center justify-end gap-2 px-[10px] pb-2">
+                  <span class="sr-only" role="status"></span>
+                  <button
+                    type="button"
+                    class="botao-publicacao data-[copiado]:border-tema data-[copiado]:text-tema"
+                    command="--copiar"
+                    commandfor={`${idAbnt}-texto`}
+                    data-copiado={textos.copiado}
+                    data-erro={textos.erro}
                     data-falhou={textos.falhou}
                   >
                     {textos.copiar}

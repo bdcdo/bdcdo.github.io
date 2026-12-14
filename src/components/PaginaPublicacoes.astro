@@ -46,12 +46,19 @@ const textos = {
   descricao={textos.descricao}
   jsonLd={jsonLd}
 >
-  {/* Sem JavaScript, os botões ABS e BIB não abrem nada: resumos e BibTeX ficam à vista, sem os botões. */}
+  {/* Sem JavaScript, os botões ABS, BIB e ABNT não abrem nada: os painéis ficam à vista, sem os botões. */}
   <noscript slot="head">
     <style>
-      .painel-publicacao[hidden] {
-        display: block !important;
-        content-visibility: visible !important;
+      /* O Tailwind esconde [hidden] com !important dentro da camada base, e um !important em camada vence
+         qualquer !important fora dela. Por isso a regra vai na mesma camada (e ganha pela especificidade),
+         depois de repetir a ordem das camadas do Tailwind: este <style> vem antes do CSS do site, e uma
+         camada declarada aqui primeiro mudaria a ordem de todas. */
+      @layer theme, base, components, utilities;
+      @layer base {
+        .painel-publicacao[hidden] {
+          display: block !important;
+          content-visibility: visible !important;
+        }
       }
       button[data-painel],
       button[command] {
@@ -80,7 +87,14 @@ const textos = {
 </Base>
 
 <script>
-  // Botões ABS e BIB: abrem e fecham o painel logo abaixo. O resumo fechado volta a hidden="until-found"
+  // "Acesso em" da referência ABNT: a data em que o leitor abriu a página ("14 dez. 2026"; o build deixa
+  // a data dele). Meses como em dataAbnt, de src/lib/bibtex.ts.
+  const meses = ["jan.", "fev.", "mar.", "abr.", "maio", "jun.", "jul.", "ago.", "set.", "out.", "nov.", "dez."];
+  const agora = new Date();
+  const hoje = `${agora.getDate()} ${meses[agora.getMonth()]} ${agora.getFullYear()}`;
+  for (const data of document.querySelectorAll("[data-acesso]")) data.textContent = hoje;
+
+  // Botões ABS, BIB e ABNT: abrem e fecham o painel logo abaixo. O resumo fechado volta a hidden="until-found"
   // (a busca do navegador continua achando o texto); o BibTeX, a hidden comum.
   for (const botao of document.querySelectorAll<HTMLButtonElement>("button[data-painel]")) {
     const painel = document.getElementById(botao.getAttribute("aria-controls")!);
@@ -96,29 +110,51 @@ const textos = {
     painel.addEventListener("beforematch", () => botao.setAttribute("aria-expanded", "true"));
   }
 
-  // Copiar o BibTeX: um só aviso (role="status", ao lado do botão) para quem vê e para o leitor de tela,
-  // de sucesso ou de falha (o navegador pode negar a área de transferência). Clicar de novo reinicia o
-  // aviso, em vez de empilhar temporizadores.
+  // Copiar o BibTeX ou a ABNT: o próprio botão mostra "Copiado ✓" (ou "Erro": o navegador pode negar a
+  // área de transferência) e volta a "Copiar"; o aviso completo vai para o leitor de tela (role="status",
+  // fora da tela). Clicar de novo reinicia o aviso, em vez de empilhar temporizadores.
   const temporizadores = new WeakMap<HTMLButtonElement, number>();
   let ultimoAviso = "";
   async function copiar(botao: HTMLButtonElement, alvo: Element) {
     const aviso = botao.previousElementSibling as HTMLElement;
     let ok = true;
+    const texto = (alvo.textContent ?? "").trim();
     try {
-      await navigator.clipboard.writeText(alvo.textContent ?? "");
+      // Referência ABNT (data-rico): também em HTML, para o negrito chegar ao editor de texto.
+      if (alvo.hasAttribute("data-rico") && "ClipboardItem" in window) {
+        await navigator.clipboard.write([
+          new ClipboardItem({
+            "text/html": new Blob([alvo.innerHTML], { type: "text/html" }),
+            "text/plain": new Blob([texto], { type: "text/plain" }),
+          }),
+        ]);
+      } else {
+        await navigator.clipboard.writeText(texto);
+      }
     } catch {
-      ok = false;
+      try {
+        await navigator.clipboard.writeText(texto);
+      } catch {
+        ok = false;
+      }
     }
     clearTimeout(temporizadores.get(botao));
-    let texto = (ok ? botao.dataset.copiado : botao.dataset.falhou) ?? "";
+    botao.dataset.rotulo ??= botao.textContent ?? "";
+    botao.textContent = ok ? `${botao.dataset.copiado} ✓` : (botao.dataset.erro ?? "");
+    botao.toggleAttribute("data-copiado", ok);
+    let mensagem = (ok ? botao.dataset.copiado : botao.dataset.falhou) ?? "";
     // O VoiceOver não repete um aviso igual ao anterior; o espaço fixo (não lido) muda o texto.
-    if (texto === ultimoAviso) texto += "\u00A0";
-    ultimoAviso = texto;
+    if (mensagem === ultimoAviso) mensagem += "\u00A0";
+    ultimoAviso = mensagem;
     aviso.textContent = "";
-    requestAnimationFrame(() => (aviso.textContent = texto));
+    requestAnimationFrame(() => (aviso.textContent = mensagem));
     temporizadores.set(
       botao,
-      window.setTimeout(() => (aviso.textContent = ""), 2500),
+      window.setTimeout(() => {
+        botao.textContent = botao.dataset.rotulo ?? "";
+        botao.removeAttribute("data-copiado");
+        aviso.textContent = "";
+      }, 2500),
     );
   }
   // Botões com command="--copiar" e commandfor (Invoker Commands): o evento "command" não sobe, por
