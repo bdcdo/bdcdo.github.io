@@ -385,13 +385,17 @@ function abnt(e: EntradaBruta): string {
     partes.push(ponto(tituloDestacado(titulo)));
     if (c.supervisor) partes.push(`Orientador: ${escapa(nomesDiretos(c.supervisor))}.`);
     partes.push(`${escapa(limpo("year"))}.`);
-    // "Dissertação de Mestrado" vira "Dissertação (Mestrado)"; outros tipos (Iniciação Científica) ficam como estão.
+    // Tipo já no formato da ABNT, com a área ("Dissertação (Mestrado em Direito e Desenvolvimento)"), fica
+    // como está; "Dissertação de Mestrado" vira "Dissertação (Mestrado)"; outros (Iniciação Científica) também
+    // ficam como estão.
     const tipo = limpo("type");
-    const grau = /disserta/i.test(tipo)
-      ? "Dissertação (Mestrado)"
-      : /tese|phd|doutor/i.test(tipo) || e.tipo === "phdthesis"
-        ? "Tese (Doutorado)"
-        : tipo || "Trabalho acadêmico";
+    const grau = tipo.includes("(")
+      ? tipo
+      : /disserta/i.test(tipo)
+        ? "Dissertação (Mestrado)"
+        : /tese|phd|doutor/i.test(tipo) || e.tipo === "phdthesis"
+          ? "Tese (Doutorado)"
+          : tipo || "Trabalho acadêmico";
     partes.push(`${escapa([grau, "–", [limpo("school"), local, limpo("year")].filter(Boolean).join(", ")].join(" "))}.`);
   } else {
     // Relatório e outros: título em destaque, local, instituição e ano.
