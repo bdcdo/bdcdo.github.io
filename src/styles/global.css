@@ -16,7 +16,9 @@
   --color-tema: var(--tema);
   --color-tema-forte: var(--tema-forte);
   --color-divisoria: var(--divisoria);
-  --color-codigo: var(--codigo);
+  /* Fundo dos blocos de código. Não pode se chamar --color-codigo: o Tailwind faria de text-codigo (o
+     tamanho do código, --text-codigo) uma cor, e o BibTeX das publicações saiu cinza-claro sobre branco. */
+  --color-fundo-codigo: var(--codigo);
   --color-topo-fundo: var(--topo-fundo);
   --color-topo-texto: var(--topo-texto);
   --container-site: 1080px;
@@ -240,16 +242,16 @@ html {
       text-underline-offset: 0.15em;
     }
     & blockquote {
-      @apply border-tema bg-codigo my-[1.5em] border-l-[3px] px-[1.25em] py-[1em];
+      @apply border-tema bg-fundo-codigo my-[1.5em] border-l-[3px] px-[1.25em] py-[1em];
       & p:last-child {
         margin-bottom: 0;
       }
     }
     & code {
-      @apply bg-codigo text-texto rounded-[3px] px-[0.3em] py-[0.1em] font-mono text-[0.85em];
+      @apply bg-fundo-codigo text-texto rounded-[3px] px-[0.3em] py-[0.1em] font-mono text-[0.85em];
     }
     & pre {
-      @apply bg-codigo text-texto text-codigo overflow-x-auto rounded-md px-4 py-3 font-mono;
+      @apply bg-fundo-codigo text-texto text-codigo overflow-x-auto rounded-md px-4 py-3 font-mono;
       & code {
         @apply bg-transparent p-0 text-inherit;
         font-size: inherit;

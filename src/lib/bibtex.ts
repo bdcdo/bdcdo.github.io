@@ -4,7 +4,7 @@
 // Os .bib vêm do Zotero e só usam o LaTeX mínimo (\&, \%, \$ e chaves de proteção de maiúsculas);
 // se um dia aparecer acento em LaTeX ({\'a}), é preciso ampliar `limpaLatex`.
 
-import type { Lingua } from "./site";
+import { SITE, type Lingua } from "./site";
 export type { Lingua };
 
 export interface Autor {
@@ -66,6 +66,9 @@ export interface Publicacao {
   capa?: string;
   /** A entrada em BibTeX, só com os campos de citação (botão BIB). */
   bibtex: string;
+  /** A referência na ABNT (NBR 6023:2025), em HTML: o destaque em <strong> e a data de acesso num
+   *  <span data-acesso>, que o script da página troca pela data em que o leitor a abriu. */
+  abnt: string;
   /** Dados estruturados (schema.org) do trabalho, para o JSON-LD da página. */
   jsonLd: Record<string, unknown>;
 }
@@ -169,7 +172,7 @@ function markdownLinks(s: string): string {
 }
 
 /** "Sobrenome, Nome" ou "Nome Sobrenome" (regras do BibTeX, com partícula "von" minúscula). */
-function parseAutor(bruto: string): { nome: string; sobrenome: string; completo: string } {
+function parseAutor(bruto: string): { nome: string; von: string[]; sobrenome: string; completo: string } {
   const s = limpaLatex(bruto);
   let nome: string, von: string[], sobrenome: string;
   if (s.includes(",")) {
@@ -188,7 +191,7 @@ function parseAutor(bruto: string): { nome: string; sobrenome: string; completo:
     von = palavras.slice(k);
     nome = palavras.slice(0, k).join(" ");
   }
-  return { nome, sobrenome, completo: [nome, ...von, sobrenome].filter(Boolean).join(" ") };
+  return { nome, von, sobrenome, completo: [nome, ...von, sobrenome].filter(Boolean).join(" ") };
 }
 
 function caminhoLocal(valor: string, pasta: string): string {
@@ -266,6 +269,7 @@ function montaPublicacao(e: EntradaBruta, lingua: Lingua): Publicacao {
     links,
     capa: c.preview,
     bibtex: bibtex(e),
+    abnt: abnt(e),
     jsonLd: dadosEstruturados(e, autores, veiculo, linguaOriginal),
   };
 }
@@ -303,6 +307,102 @@ function bibtex(e: EntradaBruta): string {
   );
   const tipo = e.tipo === "article" && limpaLatex(e.campos.entrysubtype ?? "") === "newspaper" ? "article" : e.tipo;
   return `@${tipo}{${e.chave},\n${linhas.join(",\n")}\n}`;
+}
+
+// Referência na ABNT (NBR 6023:2025), montada dos mesmos campos do .bib. Destaque em negrito: o título do
+// periódico ou do jornal no artigo; o título principal (antes dos dois-pontos) no relatório, na tese e no
+// livro. Mês abreviado em português, todos os autores, "Disponível em" e "Acesso em" no fim. O "Acesso
+// em" sai com a data do build e o script da página troca pela data em que o leitor abriu a página, que
+// é quando ele consulta o trabalho.
+
+/** "14 dez. 2026": dia, mês abreviado e ano, como a ABNT pede nas datas. */
+export function dataAbnt(d: Date): string {
+  return `${d.getDate()} ${MESES_PT[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+/** "OLIVEIRA, Bruno da Cunha de; WANG, Daniel Wei Liang": sobrenome em maiúsculas, todos os autores. */
+function autoresAbnt(campo: string): string {
+  return campo
+    .split(/\s+and\s+/)
+    .filter((a) => a.trim())
+    .map((a) => {
+      const p = parseAutor(a);
+      return `${p.sobrenome.toLocaleUpperCase("pt-BR")}, ${[p.nome, ...p.von].filter(Boolean).join(" ")}`;
+    })
+    .join("; ");
+}
+
+/** "A, B e C", em ordem direta (tradutores, organizadores). */
+function nomesDiretos(campo: string): string {
+  const nomes = campo
+    .split(/\s+and\s+/)
+    .filter((a) => a.trim())
+    .map((a) => parseAutor(a).completo);
+  return nomes.length > 1 ? `${nomes.slice(0, -1).join(", ")} e ${nomes.at(-1)}` : (nomes[0] ?? "");
+}
+
+/** Título com o principal em negrito e o subtítulo (depois dos dois-pontos) sem destaque. */
+function tituloDestacado(titulo: string): string {
+  const k = titulo.indexOf(": ");
+  return k === -1 ? `<strong>${escapa(titulo)}</strong>` : `<strong>${escapa(titulo.slice(0, k))}</strong>: ${escapa(titulo.slice(k + 2))}`;
+}
+
+/** Fecha o elemento com ponto, sem repetir a pontuação que o título já traz ("alternativas?"). */
+function ponto(s: string): string {
+  return /[.?!]$/.test(s.replace(/<[^>]+>/g, "")) ? s : `${s}.`;
+}
+
+function abnt(e: EntradaBruta): string {
+  const c = e.campos;
+  const limpo = (k: string) => (c[k] ? limpaLatex(c[k]) : "");
+  const cat = categoria(e);
+  const titulo = limpo("title");
+  const mes = c.month ? MESES.indexOf(c.month.toLowerCase().slice(0, 3)) : -1;
+  const data = [c.day ? String(Number(c.day)) : "", mes >= 0 ? MESES_PT[mes] : "", limpo("year")].filter(Boolean).join(" ");
+  const local = limpo("address");
+  const partes: string[] = [`${escapa(autoresAbnt(c.author ?? ""))}.`];
+
+  if (cat === "artigo" || cat === "preprint" || cat === "opiniao") {
+    partes.push(ponto(escapa(titulo)));
+    if (c.translator) partes.push(`Tradução: ${escapa(nomesDiretos(c.translator))}.`);
+    const paginas = limpo("pages").replace(/[–—]|-+/g, "-");
+    const numeracao = [
+      c.volume && `v. ${limpo("volume")}`,
+      c.number && `n. ${limpo("number")}`,
+      // Artigo eletrônico sem paginação: o número do artigo (e-location) vai sem "p.".
+      paginas && (/^\d/.test(paginas) ? `p. ${paginas}` : paginas),
+      data,
+    ].filter(Boolean);
+    partes.push(`<strong>${escapa(limpo("journal"))}</strong>, ${escapa(numeracao.join(", "))}.`);
+    if (cat === "preprint") partes.push("Preprint.");
+  } else if (cat === "capitulo") {
+    partes.push(`${ponto(escapa(titulo))} In:`);
+    if (c.editor) partes.push(`${escapa(autoresAbnt(c.editor))} (org.).`);
+    partes.push(ponto(tituloDestacado(limpo("booktitle"))));
+    partes.push(`${escapa(`${local || "[S. l.]"}: ${limpo("publisher") || "[s. n.]"}, ${limpo("year")}`)}.`);
+    if (c.pages) partes.push(`p. ${escapa(limpo("pages").replace(/[–—]|-+/g, "-"))}.`);
+  } else if (cat === "academico") {
+    partes.push(ponto(tituloDestacado(titulo)));
+    if (c.supervisor) partes.push(`Orientador: ${escapa(nomesDiretos(c.supervisor))}.`);
+    partes.push(`${escapa(limpo("year"))}.`);
+    // "Dissertação de Mestrado" vira "Dissertação (Mestrado)"; outros tipos (Iniciação Científica) ficam como estão.
+    const tipo = limpo("type");
+    const grau = /disserta/i.test(tipo)
+      ? "Dissertação (Mestrado)"
+      : /tese|phd|doutor/i.test(tipo) || e.tipo === "phdthesis"
+        ? "Tese (Doutorado)"
+        : tipo || "Trabalho acadêmico";
+    partes.push(`${escapa([grau, "–", [limpo("school"), local, limpo("year")].filter(Boolean).join(", ")].join(" "))}.`);
+  } else {
+    // Relatório e outros: título em destaque, local, instituição e ano.
+    partes.push(ponto(tituloDestacado(titulo)));
+    partes.push(`${escapa(`${local || "[S. l.]"}: ${limpo("institution") || limpo("publisher") || "[s. n.]"}, ${limpo("year")}`)}.`);
+  }
+
+  if (c.doi) partes.push(`DOI: ${escapa(`https://doi.org/${limpo("doi")}`)}.`);
+  const url = c.html ? new URL(caminhoLocal(c.html, "/assets/html/"), SITE.url).href : c.doi ? `https://doi.org/${limpo("doi")}` : "";
+  if (url) partes.push(`Disponível em: ${escapa(url)}. Acesso em: <span data-acesso>${dataAbnt(new Date())}</span>.`);
+  return partes.join(" ");
 }
 
 const TIPO_SCHEMA: Record<Categoria, string> = {
