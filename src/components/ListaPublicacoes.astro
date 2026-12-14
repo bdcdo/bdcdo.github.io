@@ -1,13 +1,13 @@
 ---
-// Publicações de uma seção, no desenho do al-folio: capa à esquerda (link para a imagem grande, que o
-// script amplia na própria página) e, ao lado, título (e, na página em inglês, a tradução entre
+// Publicações de uma seção, no desenho do al-folio: capa à esquerda (link para o trabalho: a página na
+// revista, no repositório ou no jornal; sem ela, o DOI ou o PDF) e, ao lado, título (e, na página em inglês, a tradução entre
 // colchetes), autores, veículo, numeração, data, notas e botões. ABS e BIB abrem e fecham o resumo e a
 // referência em BibTeX pelo script de PaginaPublicacoes.astro (um só para a página toda). O resumo
 // fechado usa hidden="until-found": a busca do navegador (Ctrl+F) acha o texto e abre o painel. O BibTeX
 // fica com hidden comum, porque repete o título e os autores, que já estão à vista. Nos artigos de
 // opinião, a capa é o logo do veículo (src/assets/publication_preview/logo-*.jpg). Entrada sem capa: a
 // coluna some no celular e fica vazia no computador, para o texto alinhar com o das outras seções.
-import { Picture, getImage } from "astro:assets";
+import { Picture } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import type { Lingua, Publicacao } from "../lib/bibtex";
 
@@ -20,8 +20,8 @@ interface Props {
 
 const { itens, lingua, primeiraCapaJa = false } = Astro.props;
 const textos = {
-  pt: { ampliarCapa: "Ampliar a capa", copiar: "Copiar", copiado: "Copiado", falhou: "Não foi possível copiar" },
-  en: { ampliarCapa: "Enlarge the cover", copiar: "Copy", copiado: "Copied", falhou: "Could not copy" },
+  pt: { copiar: "Copiar", copiado: "Copiado", falhou: "Não foi possível copiar" },
+  en: { copiar: "Copy", copiado: "Copied", falhou: "Could not copy" },
 }[lingua];
 
 /** Antes do autor k de n: "A, B e C" em português; "A and B" e "A, B, and C" em inglês. */
@@ -32,60 +32,50 @@ function separador(k: number, n: number): string {
 }
 const capas = import.meta.glob<{ default: ImageMetadata }>("../assets/publication_preview/*.{jpg,jpeg,png}", { eager: true });
 
-async function capa(nome?: string) {
+function capa(nome?: string) {
   if (!nome) return undefined;
   const mod = capas[`../assets/publication_preview/${nome}`];
   if (!mod) throw new Error(`Capa não encontrada em src/assets/publication_preview/: ${nome}`);
-  const ampliada = await getImage({ src: mod.default, width: 1400, format: "webp" });
-  return { imagem: mod.default, ampliada: ampliada.src };
+  return mod.default;
+}
+
+/** Para onde a capa leva: a página do trabalho (HTML) e, sem ela, o DOI ou o PDF. */
+function destino(p: Publicacao) {
+  return ["HTML", "DOI", "PDF"].map((r) => p.links.find((l) => l.rotulo === r)).find(Boolean);
 }
 ---
 
 <ol class="m-0 list-none p-0">
-  {itens.map(async (p, i) => {
-    const c = await capa(p.capa);
+  {itens.map((p, i) => {
+    const c = capa(p.capa);
+    const d = destino(p);
     const idResumo = `resumo-${p.chave}`;
     const idBib = `bib-${p.chave}`;
-    // Nos artigos de opinião, a "capa" é o logo do veículo: sem ampliar ao clicar.
+    // Nos artigos de opinião, a "capa" é o logo do veículo.
     const logo = p.categoria === "opiniao";
     const outraLingua = p.linguaOriginal !== (lingua === "pt" ? "pt-BR" : "en") ? p.linguaOriginal : undefined;
     return (
       <li class="mb-4 border-l-[3px] border-transparent pl-4 transition-colors duration-300 hover:border-tema">
         <div class="-mx-margem flex flex-wrap">
           <div class:list={["mb-3 w-1/2 px-margem sm:mb-2 sm:w-1/6", !c && "max-sm:hidden"]}>
-            {c && logo && (
-              <Picture
-                src={c.imagem}
-                formats={["avif"]}
-                fallbackFormat="webp"
-                widths={[200, 400]}
-                width={400}
-                sizes="(min-width: 576px) 150px, 45vw"
-                alt={p.veiculo}
-                class="sombra-1 h-auto w-full rounded"
-                loading={primeiraCapaJa && i === 0 ? "eager" : "lazy"}
-                fetchpriority={primeiraCapaJa && i === 0 ? "high" : undefined}
-              />
-            )}
-            {c && !logo && (
-              // Link de verdade para a imagem grande: abre pelo teclado (Tab e Enter) e, sem JavaScript,
-              // mostra a imagem numa página própria. Com JavaScript, o script a amplia aqui mesmo.
+            {c && (
+              // Atalho para quem usa o mouse ou o dedo: o mesmo destino do botão HTML (ou DOI, ou PDF) logo
+              // ao lado. Fora do Tab e do leitor de tela, para não repetir o link do botão.
               <a
-                href={c.ampliada}
-                class="block cursor-zoom-in rounded"
-                aria-label={`${textos.ampliarCapa}: ${p.titulo}`}
-                data-ampliar
-                data-astro-prefetch="false"
+                href={d?.href}
+                tabindex="-1"
+                aria-hidden="true"
+                class="block rounded"
+                {...(d?.href.includes("://") ? { rel: "external nofollow noopener", target: "_blank" } : { "data-astro-prefetch": "false" })}
               >
                 <Picture
-                  src={c.imagem}
+                  src={c}
                   formats={["avif"]}
                   fallbackFormat="webp"
                   widths={[200, 400]}
                   width={400}
                   sizes="(min-width: 576px) 150px, 45vw"
-                  alt={p.titulo}
-                  data-zoom-src={c.ampliada}
+                  alt={logo ? p.veiculo : p.titulo}
                   class="sombra-1 h-auto w-full rounded"
                   loading={primeiraCapaJa && i === 0 ? "eager" : "lazy"}
                   fetchpriority={primeiraCapaJa && i === 0 ? "high" : undefined}

@@ -4,6 +4,7 @@ import preact from "@astrojs/preact";
 import mdx from "@astrojs/mdx";
 import { satteri } from "@astrojs/markdown-satteri";
 import tailwindcss from "@tailwindcss/vite";
+import confereCss from "./integracoes/confere-css.mjs";
 import fontesEnxutas from "./integracoes/fontes-enxutas.mjs";
 import { notasEmIngles } from "./integracoes/notas-em-ingles.mjs";
 import { notasNaMargem } from "./integracoes/notas-na-margem.mjs";
@@ -62,7 +63,7 @@ export default defineConfig({
       hastPlugins: [notasEmIngles, notasNaMargem],
     }),
   },
-  integrations: [preact(), mdx(), fontesEnxutas()],
+  integrations: [preact(), mdx(), fontesEnxutas(), confereCss()],
   vite: {
     plugins: [tailwindcss()],
   },

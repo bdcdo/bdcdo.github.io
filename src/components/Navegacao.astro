@@ -6,7 +6,7 @@
 // mede a linha e põe .menu-em-linha no cabeçalho quando ela cabe, de modo que um item novo no menu ou
 // a letra ampliada pelo leitor mudam o ponto sozinhos. Sem JavaScript, fica o arranjo do botão.
 import Icone from "./Icone";
-import { moonFilled, sunFilled, sunMoon } from "../lib/icones";
+import { moonFilled, sunFilled } from "../lib/icones";
 import type { ItemMenu } from "../lib/site";
 
 interface Props {
@@ -18,11 +18,11 @@ interface Props {
   mostraNome: boolean;
   /** Link para a mesma página na outra língua, quando ela existe. */
   outraLingua?: { href: string; hreflang: string; rotulo: string; titulo: string };
-  /** Nome do botão de tema em cada ajuste (o tema atual e o próximo do ciclo). */
-  temas: { system: string; light: string; dark: string };
+  /** Texto lido do botão de tema, a ação de cada lado. */
+  tema: { paraEscuro: string; paraClaro: string };
 }
 
-const { itens, atual, nome, inicio, mostraNome, outraLingua, temas } = Astro.props;
+const { itens, atual, nome, inicio, mostraNome, outraLingua, tema } = Astro.props;
 const ativo = (href: string) => (href === inicio ? atual === inicio : atual.startsWith(href));
 ---
 
@@ -73,26 +73,21 @@ const ativo = (href: string) => (href === inicio ? atual === inicio : atual.star
       </li>
     )}
     <li class="flex justify-end">
-      <!-- O ícone visível acompanha html[data-theme-setting], que o script do <head> já define; o nome
-           do botão (tema atual e próximo) é trocado pelo script de Base.astro. -->
+      <!-- Dois estados: o tema do sistema e o oposto dele. O ícone mostra o tema atual (sol no claro, lua
+           no escuro) e o texto lido diz a ação; o CSS mostra só o lado do tema atual (html[data-theme],
+           que o script do <head> define antes da primeira pintura), sem depender de JavaScript. -->
       <button
         type="button"
         id="botao-tema"
         class="cursor-pointer border-0 bg-transparent p-0 pt-[3px] pl-[10px] leading-6 text-texto hover:text-tema"
-        title={temas.system}
-        aria-label={temas.system}
-        data-system={temas.system}
-        data-light={temas.light}
-        data-dark={temas.dark}
       >
-        <span class="icone-tema" data-ajuste="system">
-          <Icone icone={sunMoon} />
-        </span>
-        <span class="icone-tema" data-ajuste="light">
+        <span class="icone-tema" data-tema="light">
           <Icone icone={sunFilled} />
+          <span class="sr-only">{tema.paraEscuro}</span>
         </span>
-        <span class="icone-tema" data-ajuste="dark">
+        <span class="icone-tema" data-tema="dark">
           <Icone icone={moonFilled} />
+          <span class="sr-only">{tema.paraClaro}</span>
         </span>
       </button>
     </li>

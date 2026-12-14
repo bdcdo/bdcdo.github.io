@@ -139,19 +139,4 @@ const textos = {
       if (botao && alvo) copiar(botao, alvo);
     });
   }
-
-  // Capas: cada uma é um link para a imagem grande, ampliada aqui mesmo pelo medium-zoom, baixado só no
-  // primeiro clique (ou Enter) numa capa. Este ouvinte vem antes do que o medium-zoom põe no document;
-  // stopImmediatePropagation evita que o dele feche a capa que este acabou de abrir. Esc fecha.
-  // A cor do fundo vem do CSS (.medium-zoom-overlay em global.css).
-  let zoom: Promise<import("medium-zoom").Zoom> | undefined;
-  document.addEventListener("click", async (evento) => {
-    const link = (evento.target as Element).closest<HTMLAnchorElement>("a[data-ampliar]");
-    const capa = link?.querySelector("img");
-    if (!link || !capa || evento.metaKey || evento.ctrlKey || evento.shiftKey) return;
-    evento.preventDefault();
-    evento.stopImmediatePropagation();
-    zoom ??= import("medium-zoom").then(({ default: mediumZoom }) => mediumZoom());
-    (await zoom).attach(capa).open({ target: capa });
-  });
 </script>

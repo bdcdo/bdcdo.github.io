@@ -82,7 +82,7 @@ const favicon = `data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 
       is:inline
       set:html={JSON.stringify({
         prefetch: [{ urls: menu.map((i) => i.href).filter((h) => h !== atual), eagerness: "eager" }],
-        // Só páginas do site: PDFs em /assets/ e imagens em /_astro/ (capas ampliadas) ficam de fora.
+        // Só páginas do site: PDFs em /assets/ e arquivos gerados em /_astro/ ficam de fora.
         prerender: [
           {
             where: { and: [{ href_matches: "/*" }, { not: { href_matches: "/assets/*" } }, { not: { href_matches: "/_astro/*" } }] },
@@ -93,18 +93,17 @@ const favicon = `data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 
     />
     {jsonLd && <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />}
 
-    <!-- Antes da primeira pintura: tema guardado (ou o do sistema). -->
+    <!-- Antes da primeira pintura: o tema escolhido pelo botão, se houver, ou o do sistema. Só "light" e
+         "dark" valem; o "system" que o ciclo antigo de três estados guardava conta como nenhum. -->
     <script is:inline>
       (function () {
-        var h = document.documentElement;
+        var guardado = null;
         // Com o armazenamento bloqueado (Safari, cookies desligados), localStorage lança erro.
-        var ajuste = "system";
         try {
-          ajuste = localStorage.getItem("theme") || "system";
+          guardado = localStorage.getItem("theme");
         } catch (e) {}
-        var escuro = ajuste === "dark" || (ajuste === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
-        h.dataset.themeSetting = ajuste;
-        h.dataset.theme = escuro ? "dark" : "light";
+        var escuro = guardado === "dark" || (guardado !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = escuro ? "dark" : "light";
       })();
     </script>
   </head>
@@ -120,7 +119,7 @@ const favicon = `data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 
           nome={SITE.nome}
           inicio={MENU[lingua][0].href}
           mostraNome={atual !== MENU[lingua][0].href}
-          temas={textos.temas}
+          tema={textos.tema}
           outraLingua={outraVersao ? { href: outraVersao, hreflang: TEXTOS[outra].htmlLang, ...textos.outraLingua } : undefined}
         />
         {/* Colada embaixo do menu, qualquer que seja a altura dele (o menu do celular aberto é mais alto). */}
@@ -206,34 +205,50 @@ const favicon = `data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 
       (function () {
         var h = document.documentElement;
 
-        var proximo = { system: "light", light: "dark", dark: "system" };
+        // Tema em dois estados, como pede o guia de tema do Modern Web Guidance: o clique troca para o
+        // oposto do tema à vista. Se esse oposto for o do sistema, a escolha guardada é apagada e o site
+        // volta a seguir o sistema; senão, fica guardada e vale mesmo que o sistema mude depois.
         var escuroNoSistema = matchMedia("(prefers-color-scheme: dark)");
-        function aplicaTema(ajuste) {
-          h.classList.add("transicao-tema");
-          setTimeout(function () {
-            h.classList.remove("transicao-tema");
-          }, 750);
-          h.dataset.themeSetting = ajuste;
-          h.dataset.theme = ajuste === "system" ? (escuroNoSistema.matches ? "dark" : "light") : ajuste;
-          nomeiaBotaoTema();
+        function doSistema() {
+          return escuroNoSistema.matches ? "dark" : "light";
         }
-        // O nome do botão diz o tema atual e o próximo ("Tema claro; mudar para escuro").
+        function valido(valor) {
+          return valor === "light" || valor === "dark" ? valor : null;
+        }
+        var guardado = null;
+        try {
+          guardado = valido(localStorage.getItem("theme"));
+        } catch (e) {}
         var botaoTema = document.getElementById("botao-tema");
-        function nomeiaBotaoTema() {
-          var nome = botaoTema.dataset[h.dataset.themeSetting || "system"];
-          botaoTema.setAttribute("aria-label", nome);
-          botaoTema.title = nome;
+        function mostra(tema) {
+          if (h.dataset.theme !== tema) {
+            h.classList.add("transicao-tema");
+            setTimeout(function () {
+              h.classList.remove("transicao-tema");
+            }, 750);
+          }
+          h.dataset.theme = tema;
+          // A dica do mouse repete o texto lido do lado à vista.
+          botaoTema.title = botaoTema.querySelector('[data-tema="' + tema + '"] .sr-only').textContent;
         }
-        nomeiaBotaoTema();
+        mostra(h.dataset.theme || doSistema());
         botaoTema.addEventListener("click", function () {
-          var novo = proximo[h.dataset.themeSetting || "system"];
+          var alvo = h.dataset.theme === "dark" ? "light" : "dark";
+          guardado = alvo === doSistema() ? null : alvo;
           try {
-            localStorage.setItem("theme", novo);
+            if (guardado) localStorage.setItem("theme", guardado);
+            else localStorage.removeItem("theme");
           } catch (e) {} // armazenamento bloqueado: o tema muda só nesta página
-          aplicaTema(novo);
+          mostra(alvo);
         });
         escuroNoSistema.addEventListener("change", function () {
-          if ((h.dataset.themeSetting || "system") === "system") aplicaTema("system");
+          if (!guardado) mostra(doSistema());
+        });
+        // Escolha feita em outra aba do site.
+        addEventListener("storage", function (evento) {
+          if (evento.key !== "theme" && evento.key !== null) return;
+          guardado = valido(evento.newValue);
+          mostra(guardado || doSistema());
         });
 
         // Um ouvinte de rolagem, limitado a um quadro de animação por vez. A barra de progresso só entra

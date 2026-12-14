@@ -472,14 +472,12 @@ html {
     0 2px 8px 0 rgba(0, 0, 0, 0.1);
 }
 
-/* Ícone do botão de tema: só aparece o do ajuste atual (o script do <head> define o atributo). */
+/* Botão de tema: só aparece o lado do tema atual (ícone e texto lido). */
 .icone-tema {
   display: none;
 }
-html:not([data-theme-setting]) .icone-tema[data-ajuste="system"],
-html[data-theme-setting="system"] .icone-tema[data-ajuste="system"],
-html[data-theme-setting="light"] .icone-tema[data-ajuste="light"],
-html[data-theme-setting="dark"] .icone-tema[data-ajuste="dark"] {
+html:not([data-theme="dark"]) .icone-tema[data-tema="light"],
+html[data-theme="dark"] .icone-tema[data-tema="dark"] {
   display: inline;
 }
 
@@ -576,7 +574,9 @@ header.menu-em-linha {
 /* Barra de progresso da leitura, presa embaixo da barra de navegação. Ela cresce com a rolagem da página
    pela própria rolagem (animation-timeline: scroll()), sem JavaScript, e acompanha a altura da página
    quando um resumo abre. Navegador sem esse recurso: o script de Base.astro faz a conta. Com a
-   preferência por menos movimento, a barra não aparece. */
+   preferência por menos movimento, a barra não aparece. Só propriedades separadas, sem o atalho
+   `animation`: com ele, o minificador põe a linha do tempo dentro do atalho, e o navegador descarta a
+   regra (ver integracoes/confere-css.mjs, que faz o build falhar se isso voltar). */
 .progresso {
   display: none;
   height: 2px;
@@ -598,24 +598,12 @@ header.menu-em-linha {
       }
     }
     .progresso {
-      animation: crescer-progresso auto linear;
-    }
-    /* Em regra à parte: na mesma regra, o minificador do CSS junta a linha do tempo ao atalho animation,
-       que não a aceita, e o navegador descarta a declaração inteira. */
-    #progresso {
+      animation-name: crescer-progresso;
+      animation-duration: auto;
+      animation-timing-function: linear;
       animation-timeline: scroll(root block);
     }
   }
-}
-
-/* Capa ampliada (medium-zoom): por cima da barra de navegação fixa, sobre o fundo do tema quase
-   opaco. O !important vence a cor que o medium-zoom põe no style do elemento. */
-.medium-zoom-overlay,
-.medium-zoom-image--opened {
-  z-index: 30;
-}
-.medium-zoom-overlay {
-  background: color-mix(in srgb, var(--fundo) 93%, transparent) !important;
 }
 
 /* Título principal das páginas. */
