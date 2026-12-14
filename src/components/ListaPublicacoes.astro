@@ -1,10 +1,12 @@
 ---
-// Publicações de uma seção, no desenho do al-folio: capa à esquerda (clicável para ampliar) e, ao lado,
-// título (e, na página em inglês, a tradução entre colchetes), autores, veículo, numeração, data, notas
-// e botões. ABS e BIB abrem e fecham o resumo e a referência em BibTeX pelo script de
-// PaginaPublicacoes.astro (um só para a página toda). Nos artigos de opinião, a capa é o logo do
-// veículo (src/assets/publication_preview/logo-*.jpg). Entrada sem capa: a coluna some no celular e
-// fica vazia no computador, para o texto alinhar com o das outras seções.
+// Publicações de uma seção, no desenho do al-folio: capa à esquerda (link para a imagem grande, que o
+// script amplia na própria página) e, ao lado, título (e, na página em inglês, a tradução entre
+// colchetes), autores, veículo, numeração, data, notas e botões. ABS e BIB abrem e fecham o resumo e a
+// referência em BibTeX pelo script de PaginaPublicacoes.astro (um só para a página toda). O resumo
+// fechado usa hidden="until-found": a busca do navegador (Ctrl+F) acha o texto e abre o painel. O BibTeX
+// fica com hidden comum, porque repete o título e os autores, que já estão à vista. Nos artigos de
+// opinião, a capa é o logo do veículo (src/assets/publication_preview/logo-*.jpg). Entrada sem capa: a
+// coluna some no celular e fica vazia no computador, para o texto alinhar com o das outras seções.
 import { Picture, getImage } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import type { Lingua, Publicacao } from "../lib/bibtex";
@@ -17,6 +19,10 @@ interface Props {
 }
 
 const { itens, lingua, primeiraCapaJa = false } = Astro.props;
+const textos = {
+  pt: { ampliarCapa: "Ampliar a capa", copiar: "Copiar", copiado: "Copiado", falhou: "Não foi possível copiar" },
+  en: { ampliarCapa: "Enlarge the cover", copiar: "Copy", copiado: "Copied", falhou: "Could not copy" },
+}[lingua];
 
 /** Antes do autor k de n: "A, B e C" em português; "A and B" e "A, B, and C" em inglês. */
 function separador(k: number, n: number): string {
@@ -47,7 +53,7 @@ async function capa(nome?: string) {
       <li class="mb-4 border-l-[3px] border-transparent pl-4 transition-colors duration-300 hover:border-tema">
         <div class="-mx-margem flex flex-wrap">
           <div class:list={["mb-3 w-1/2 px-margem sm:mb-2 sm:w-1/6", !c && "max-sm:hidden"]}>
-            {c && (
+            {c && logo && (
               <Picture
                 src={c.imagem}
                 formats={["avif"]}
@@ -55,13 +61,36 @@ async function capa(nome?: string) {
                 widths={[200, 400]}
                 width={400}
                 sizes="(min-width: 576px) 150px, 45vw"
-                alt={logo ? p.veiculo : p.titulo}
-                data-zoomable={!logo || undefined}
-                data-zoom-src={logo ? undefined : c.ampliada}
-                class:list={["sombra-1 h-auto w-full rounded", !logo && "cursor-zoom-in"]}
+                alt={p.veiculo}
+                class="sombra-1 h-auto w-full rounded"
                 loading={primeiraCapaJa && i === 0 ? "eager" : "lazy"}
                 fetchpriority={primeiraCapaJa && i === 0 ? "high" : undefined}
               />
+            )}
+            {c && !logo && (
+              // Link de verdade para a imagem grande: abre pelo teclado (Tab e Enter) e, sem JavaScript,
+              // mostra a imagem numa página própria. Com JavaScript, o script a amplia aqui mesmo.
+              <a
+                href={c.ampliada}
+                class="block cursor-zoom-in rounded"
+                aria-label={`${textos.ampliarCapa}: ${p.titulo}`}
+                data-ampliar
+                data-astro-prefetch="false"
+              >
+                <Picture
+                  src={c.imagem}
+                  formats={["avif"]}
+                  fallbackFormat="webp"
+                  widths={[200, 400]}
+                  width={400}
+                  sizes="(min-width: 576px) 150px, 45vw"
+                  alt={p.titulo}
+                  data-zoom-src={c.ampliada}
+                  class="sombra-1 h-auto w-full rounded"
+                  loading={primeiraCapaJa && i === 0 ? "eager" : "lazy"}
+                  fetchpriority={primeiraCapaJa && i === 0 ? "high" : undefined}
+                />
+              </a>
             )}
           </div>
           <div id={p.chave} class="w-full px-margem sm:w-2/3">
@@ -112,15 +141,31 @@ async function capa(nome?: string) {
               ))}
             </div>
             {p.resumo && (
-              <div id={idResumo} class="painel-publicacao text-justify" aria-hidden="true" inert>
-                <p class="m-[10px]">{p.resumo}</p>
+              // Borda e espaçamento ficam no filho: no elemento com hidden="until-found", sobrariam à vista.
+              <div id={idResumo} class="painel-publicacao" hidden="until-found">
+                <div class="painel-moldura text-justify">
+                  <p class="m-[10px]">{p.resumo}</p>
+                </div>
               </div>
             )}
-            <div id={idBib} class="painel-publicacao relative" aria-hidden="true" inert>
-              <pre class="m-0 p-[10px] pr-20 text-codigo break-words whitespace-pre-wrap"><code>{p.bibtex}</code></pre>
-              <button type="button" class="botao-publicacao absolute top-2 right-2 bg-fundo!" data-copiar={idBib}>
-                {lingua === "pt" ? "Copiar" : "Copy"}
-              </button>
+            <div id={idBib} class="painel-publicacao" hidden>
+              <div class="painel-moldura relative">
+                <pre class="m-0 p-[10px] pr-20 text-codigo break-words whitespace-pre-wrap"><code id={`${idBib}-codigo`}>{p.bibtex}</code></pre>
+                <div class="absolute top-2 right-2 flex items-center gap-2">
+                  {/* Aviso de "copiado" ou de falha: o mesmo texto aparece na tela e é lido pelo leitor de tela. */}
+                  <span class="font-sans text-meta text-texto-claro" role="status"></span>
+                  <button
+                    type="button"
+                    class="botao-publicacao bg-fundo!"
+                    command="--copiar"
+                    commandfor={`${idBib}-codigo`}
+                    data-copiado={textos.copiado}
+                    data-falhou={textos.falhou}
+                  >
+                    {textos.copiar}
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>

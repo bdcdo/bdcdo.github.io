@@ -82,8 +82,13 @@ const favicon = `data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 
       is:inline
       set:html={JSON.stringify({
         prefetch: [{ urls: menu.map((i) => i.href).filter((h) => h !== atual), eagerness: "eager" }],
-        // Só páginas do site: PDFs e outros arquivos em /assets/ ficam de fora.
-        prerender: [{ where: { and: [{ href_matches: "/*" }, { not: { href_matches: "/assets/*" } }] }, eagerness: "moderate" }],
+        // Só páginas do site: PDFs em /assets/ e imagens em /_astro/ (capas ampliadas) ficam de fora.
+        prerender: [
+          {
+            where: { and: [{ href_matches: "/*" }, { not: { href_matches: "/assets/*" } }, { not: { href_matches: "/_astro/*" } }] },
+            eagerness: "moderate",
+          },
+        ],
       })}
     />
     {jsonLd && <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />}
@@ -115,13 +120,70 @@ const favicon = `data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 
           nome={SITE.nome}
           inicio={MENU[lingua][0].href}
           mostraNome={atual !== MENU[lingua][0].href}
-          rotuloTema={textos.rotuloTema}
+          temas={textos.temas}
           outraLingua={outraVersao ? { href: outraVersao, hreflang: TEXTOS[outra].htmlLang, ...textos.outraLingua } : undefined}
         />
         {/* Colada embaixo do menu, qualquer que seja a altura dele (o menu do celular aberto é mais alto). */}
-        <progress id="progresso" class="progresso absolute top-full left-0 h-[2px] w-full" value="0" max="1" aria-hidden="true"></progress>
+        <div id="progresso" class="progresso absolute top-full left-0 w-full"></div>
       </nav>
     </header>
+    <!-- Logo depois do menu, antes da primeira pintura: escolhe o arranjo do menu (em linha ou atrás do
+         botão) medindo se a linha cabe, sem ponto de quebra fixo, como pede o guia de navegação do
+         Modern Web Guidance (Chrome). -->
+    <script is:inline>
+      (function () {
+        var cabecalho = document.querySelector("body > header");
+        var linha = document.getElementById("linha-menu");
+        var lista = document.getElementById("menu-principal");
+        var botao = document.getElementById("botao-menu");
+        var temPopover = Object.prototype.hasOwnProperty.call(HTMLElement.prototype, "popover");
+        function aberto() {
+          return temPopover ? lista.matches(":popover-open") : lista.hasAttribute("data-aberto");
+        }
+        var larguraAntes = 0;
+        function arranja() {
+          var largura = linha.clientWidth;
+          var emLinha = cabecalho.classList.contains("menu-em-linha");
+          // Atrás do botão, só mede de novo se a barra ficou mais larga (medir a cada encolhida faria o
+          // menu piscar).
+          if (!emLinha && largura <= larguraAntes) return;
+          larguraAntes = largura;
+          var estavaAberto = !emLinha && aberto();
+          cabecalho.classList.add("menu-em-linha");
+          lista.removeAttribute("popover");
+          if (linha.scrollWidth <= linha.clientWidth) return;
+          cabecalho.classList.remove("menu-em-linha");
+          lista.setAttribute("popover", "auto");
+          if (estavaAberto && temPopover) lista.showPopover();
+        }
+        arranja();
+        // No quadro seguinte: mudar o arranjo dentro do próprio ouvinte faria o navegador avisar de um
+        // laço ("ResizeObserver loop").
+        var observador = new ResizeObserver(function () {
+          requestAnimationFrame(arranja);
+        });
+        observador.observe(linha);
+        observador.observe(lista);
+
+        // O Tab que sai do menu aberto fecha o menu, que senão cobriria o link focado embaixo dele.
+        lista.addEventListener("focusout", function (evento) {
+          var destino = evento.relatedTarget;
+          if (!destino || lista.contains(destino) || destino === botao || !aberto()) return;
+          if (temPopover) lista.hidePopover();
+          else lista.removeAttribute("data-aberto");
+        });
+
+        // Navegador sem popover: o botão abre e fecha a lista pelo atributo data-aberto.
+        if (!temPopover) {
+          botao.setAttribute("aria-expanded", "false");
+          botao.addEventListener("click", function () {
+            var abrir = !lista.hasAttribute("data-aberto");
+            lista.toggleAttribute("data-aberto", abrir);
+            botao.setAttribute("aria-expanded", String(abrir));
+          });
+        }
+      })();
+    </script>
     <main class:list={["mx-auto mt-12 mb-12 px-margem", larga ? "max-w-post" : "max-w-site"]}>
       <slot />
     </main>
@@ -138,19 +200,11 @@ const favicon = `data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 
       </svg>
     </button>
 
-    <!-- Menu do celular, botão de tema, barra de progresso e voltar ao topo, sem framework: este
-         script vai embutido na página, roda uma vez e não baixa nada. -->
+    <!-- Botão de tema, barra de progresso (só onde o CSS não a anima sozinho) e voltar ao topo, sem
+         framework: este script vai embutido na página, roda uma vez e não baixa nada. -->
     <script is:inline>
       (function () {
         var h = document.documentElement;
-
-        var botaoMenu = document.getElementById("botao-menu");
-        var menu = document.getElementById("menu-principal");
-        botaoMenu.addEventListener("click", function () {
-          var aberto = botaoMenu.getAttribute("aria-expanded") !== "true";
-          botaoMenu.setAttribute("aria-expanded", String(aberto));
-          menu.toggleAttribute("data-aberto", aberto);
-        });
 
         var proximo = { system: "light", light: "dark", dark: "system" };
         var escuroNoSistema = matchMedia("(prefers-color-scheme: dark)");
@@ -161,8 +215,17 @@ const favicon = `data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 
           }, 750);
           h.dataset.themeSetting = ajuste;
           h.dataset.theme = ajuste === "system" ? (escuroNoSistema.matches ? "dark" : "light") : ajuste;
+          nomeiaBotaoTema();
         }
-        document.getElementById("botao-tema").addEventListener("click", function () {
+        // O nome do botão diz o tema atual e o próximo ("Tema claro; mudar para escuro").
+        var botaoTema = document.getElementById("botao-tema");
+        function nomeiaBotaoTema() {
+          var nome = botaoTema.dataset[h.dataset.themeSetting || "system"];
+          botaoTema.setAttribute("aria-label", nome);
+          botaoTema.title = nome;
+        }
+        nomeiaBotaoTema();
+        botaoTema.addEventListener("click", function () {
           var novo = proximo[h.dataset.themeSetting || "system"];
           try {
             localStorage.setItem("theme", novo);
@@ -173,14 +236,15 @@ const favicon = `data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 
           if ((h.dataset.themeSetting || "system") === "system") aplicaTema("system");
         });
 
-        // Um ouvinte de rolagem, limitado a um quadro de animação por vez.
-        var barra = document.getElementById("progresso");
+        // Um ouvinte de rolagem, limitado a um quadro de animação por vez. A barra de progresso só entra
+        // aqui no navegador sem animation-timeline (no resto, o CSS a anima); a altura da página é
+        // observada porque ela muda quando um resumo abre.
+        var barra = CSS.supports("animation-timeline", "scroll()") ? null : document.getElementById("progresso");
         var topo = document.getElementById("voltar-topo");
         var pendente = false;
         function atualiza() {
           pendente = false;
-          barra.max = Math.max(1, h.scrollHeight - innerHeight);
-          barra.value = scrollY;
+          if (barra) barra.style.transform = "scaleX(" + Math.min(1, scrollY / Math.max(1, h.scrollHeight - innerHeight)) + ")";
           var visivel = scrollY > 1;
           topo.toggleAttribute("data-visivel", visivel);
           topo.tabIndex = visivel ? 0 : -1;
@@ -193,6 +257,7 @@ const favicon = `data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 
         }
         addEventListener("scroll", agenda, { passive: true });
         addEventListener("resize", agenda);
+        if (barra) new ResizeObserver(agenda).observe(document.body);
         atualiza();
         topo.addEventListener("click", function () {
           scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });

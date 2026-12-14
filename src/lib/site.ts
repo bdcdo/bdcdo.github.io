@@ -21,7 +21,12 @@ export const TEXTOS = {
     // Só no <title> da página inicial; o H1 continua sendo o nome.
     chamada: "Ciência de dados aplicada ao direito, Insper e FGV",
     outraLingua: { rotulo: "EN", titulo: "English version" },
-    rotuloTema: "Mudar o tema (sistema, claro, escuro)",
+    // Nome do botão de tema: o tema atual e o próximo do ciclo (o script de Base.astro troca a cada clique).
+    temas: {
+      system: "Tema do sistema; mudar para claro",
+      light: "Tema claro; mudar para escuro",
+      dark: "Tema escuro; mudar para o do sistema",
+    },
     voltarAoTopo: "Voltar ao topo",
     blog: {
       descricao: "Textos de Bruno da Cunha de Oliveira sobre pesquisa empírica em direito, programação e inteligência artificial.",
@@ -44,7 +49,11 @@ export const TEXTOS = {
       "Professor of legal data science at Insper and Ph.D. candidate at FGV Direito SP. Empirical research on law and health with programming and AI.",
     chamada: "Legal data science, Insper and FGV",
     outraLingua: { rotulo: "PT", titulo: "Versão em português" },
-    rotuloTema: "Change theme (system, light, dark)",
+    temas: {
+      system: "System theme; switch to light",
+      light: "Light theme; switch to dark",
+      dark: "Dark theme; switch to system",
+    },
     voltarAoTopo: "Back to top",
     blog: {
       descricao: "Writing by Bruno da Cunha de Oliveira on empirical legal research, programming and artificial intelligence.",

@@ -46,6 +46,19 @@ const textos = {
   descricao={textos.descricao}
   jsonLd={jsonLd}
 >
+  {/* Sem JavaScript, os botões ABS e BIB não abrem nada: resumos e BibTeX ficam à vista, sem os botões. */}
+  <noscript slot="head">
+    <style>
+      .painel-publicacao[hidden] {
+        display: block !important;
+        content-visibility: visible !important;
+      }
+      button[data-painel],
+      button[command] {
+        display: none !important;
+      }
+    </style>
+  </noscript>
   <h1 class="titulo-pagina">{textos.titulo}</h1>
   <nav aria-label={textos.indice} class="mb-2 font-sans text-interface">
     <ul class="m-0 flex list-none flex-wrap gap-x-5 gap-y-1 p-0">
@@ -67,36 +80,78 @@ const textos = {
 </Base>
 
 <script>
-  // Botões ABS e BIB: abrem e fecham o painel logo abaixo (aria-hidden controla a transição no CSS;
-  // inert tira do Tab os botões de um painel fechado).
+  // Botões ABS e BIB: abrem e fecham o painel logo abaixo. O resumo fechado volta a hidden="until-found"
+  // (a busca do navegador continua achando o texto); o BibTeX, a hidden comum.
   for (const botao of document.querySelectorAll<HTMLButtonElement>("button[data-painel]")) {
+    const painel = document.getElementById(botao.getAttribute("aria-controls")!);
+    if (!painel) continue;
+    const fechado = painel.getAttribute("hidden") === "until-found" ? "until-found" : "";
     botao.addEventListener("click", () => {
-      const aberto = botao.getAttribute("aria-expanded") !== "true";
-      const painel = document.getElementById(botao.getAttribute("aria-controls")!);
-      botao.setAttribute("aria-expanded", String(aberto));
-      painel?.setAttribute("aria-hidden", String(!aberto));
-      painel?.toggleAttribute("inert", !aberto);
+      const abrir = painel.hasAttribute("hidden");
+      if (abrir) painel.removeAttribute("hidden");
+      else painel.setAttribute("hidden", fechado);
+      botao.setAttribute("aria-expanded", String(abrir));
+    });
+    // Ctrl+F achou uma palavra no resumo fechado: o navegador tira o hidden, e o botão acompanha.
+    painel.addEventListener("beforematch", () => botao.setAttribute("aria-expanded", "true"));
+  }
+
+  // Copiar o BibTeX: um só aviso (role="status", ao lado do botão) para quem vê e para o leitor de tela,
+  // de sucesso ou de falha (o navegador pode negar a área de transferência). Clicar de novo reinicia o
+  // aviso, em vez de empilhar temporizadores.
+  const temporizadores = new WeakMap<HTMLButtonElement, number>();
+  let ultimoAviso = "";
+  async function copiar(botao: HTMLButtonElement, alvo: Element) {
+    const aviso = botao.previousElementSibling as HTMLElement;
+    let ok = true;
+    try {
+      await navigator.clipboard.writeText(alvo.textContent ?? "");
+    } catch {
+      ok = false;
+    }
+    clearTimeout(temporizadores.get(botao));
+    let texto = (ok ? botao.dataset.copiado : botao.dataset.falhou) ?? "";
+    // O VoiceOver não repete um aviso igual ao anterior; o espaço fixo (não lido) muda o texto.
+    if (texto === ultimoAviso) texto += "\u00A0";
+    ultimoAviso = texto;
+    aviso.textContent = "";
+    requestAnimationFrame(() => (aviso.textContent = texto));
+    temporizadores.set(
+      botao,
+      window.setTimeout(() => (aviso.textContent = ""), 2500),
+    );
+  }
+  // Botões com command="--copiar" e commandfor (Invoker Commands): o evento "command" não sobe, por
+  // isso a escuta é na captura. Navegador sem Invoker Commands: o clique faz a mesma coisa.
+  if ("CommandEvent" in window) {
+    document.addEventListener(
+      "command",
+      (evento) => {
+        const { command, source, target } = evento as Event & { command: string; source: HTMLButtonElement };
+        if (command === "--copiar") copiar(source, target as Element);
+      },
+      true,
+    );
+  } else {
+    document.addEventListener("click", (evento) => {
+      const botao = (evento.target as Element).closest<HTMLButtonElement>('button[command="--copiar"]');
+      const alvo = botao && document.getElementById(botao.getAttribute("commandfor")!);
+      if (botao && alvo) copiar(botao, alvo);
     });
   }
 
-  // Copiar o BibTeX: o rótulo vira "✓" por um instante.
-  for (const botao of document.querySelectorAll<HTMLButtonElement>("button[data-copiar]")) {
-    botao.addEventListener("click", async () => {
-      const texto = document.getElementById(botao.dataset.copiar!)?.querySelector("code")?.textContent ?? "";
-      await navigator.clipboard.writeText(texto);
-      const rotulo = botao.textContent;
-      botao.textContent = "✓";
-      setTimeout(() => (botao.textContent = rotulo), 1500);
-    });
-  }
-
-  // Capas ampliáveis com medium-zoom, baixado só no primeiro clique numa capa (nada de JavaScript a
-  // mais no carregamento). A cor do fundo vem do CSS (.medium-zoom-overlay em global.css).
+  // Capas: cada uma é um link para a imagem grande, ampliada aqui mesmo pelo medium-zoom, baixado só no
+  // primeiro clique (ou Enter) numa capa. Este ouvinte vem antes do que o medium-zoom põe no document;
+  // stopImmediatePropagation evita que o dele feche a capa que este acabou de abrir. Esc fecha.
+  // A cor do fundo vem do CSS (.medium-zoom-overlay em global.css).
   let zoom: Promise<import("medium-zoom").Zoom> | undefined;
   document.addEventListener("click", async (evento) => {
-    const capa = (evento.target as Element).closest<HTMLImageElement>("img[data-zoomable]");
-    if (!capa) return;
-    zoom ??= import("medium-zoom").then(({ default: mediumZoom }) => mediumZoom("[data-zoomable]"));
-    (await zoom).open({ target: capa });
+    const link = (evento.target as Element).closest<HTMLAnchorElement>("a[data-ampliar]");
+    const capa = link?.querySelector("img");
+    if (!link || !capa || evento.metaKey || evento.ctrlKey || evento.shiftKey) return;
+    evento.preventDefault();
+    evento.stopImmediatePropagation();
+    zoom ??= import("medium-zoom").then(({ default: mediumZoom }) => mediumZoom());
+    (await zoom).attach(capa).open({ target: capa });
   });
 </script>

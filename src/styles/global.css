@@ -450,18 +450,15 @@ html {
 
 /* Botões das publicações (ABS, PDF, DOI...): uma classe só, em vez de repetir ~250 caracteres de
    utilitários em cada um dos 60 botões da página. */
-/* Resumo (ABS) e referência em BibTeX (BIB) das publicações: fechados, sem altura; abertos, com borda tracejada. */
+/* Resumo (ABS) e referência em BibTeX (BIB) das publicações. O painel abre e fecha pelo atributo hidden
+   (no resumo, hidden="until-found"); por isso nada de display ou visibility nele, que tirariam o resumo
+   da busca do navegador. A borda tracejada fica no filho (.painel-moldura). */
 @utility painel-publicacao {
-  max-height: 0;
-  overflow: hidden;
-  border: 1px dashed var(--fundo);
   font-size: var(--text-detalhe);
   line-height: var(--text-detalhe--line-height);
-  transition: all 150ms ease-in-out;
-  &[aria-hidden="false"] {
-    max-height: 100em;
-    border-color: var(--texto);
-  }
+}
+@utility painel-moldura {
+  border: 1px dashed var(--texto);
 }
 
 @utility botao-publicacao {
@@ -486,20 +483,128 @@ html[data-theme-setting="dark"] .icone-tema[data-ajuste="dark"] {
   display: inline;
 }
 
-/* Barra de progresso da leitura, logo abaixo da barra de navegação. */
-progress.progresso {
-  appearance: none;
-  border: none;
-  background-color: transparent;
-  color: var(--tema);
-  &::-webkit-progress-bar {
-    background-color: transparent;
+/* Menu (Navegacao.astro). Arranjo padrão, e o único sem JavaScript: botão de menu, que abre a lista
+   num popover logo abaixo da barra, da largura da tela, com os itens alinhados à direita. Quando a linha
+   inteira cabe, o script de Base.astro põe .menu-em-linha no <header> e tira o atributo popover da
+   lista, que vira a linha de links de sempre. */
+body > header > nav {
+  anchor-name: --barra-menu;
+}
+.barra-menu {
+  display: block;
+  height: 2px;
+  width: 22px;
+  border-radius: 1px;
+  background-color: var(--texto);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .barra-menu {
+    transition:
+      translate 200ms,
+      rotate 200ms,
+      opacity 200ms;
   }
-  &::-webkit-progress-value {
-    background-color: var(--tema);
+}
+/* Menu aberto: as três barras viram um X. (Regras separadas: num navegador sem :popover-open, uma
+   lista de seletores com ele seria descartada inteira.) */
+header:has(.menu-principal:popover-open) .barra-menu,
+header:has(.menu-principal[data-aberto]) .barra-menu {
+  &:nth-child(1) {
+    translate: 0 6px;
+    rotate: 45deg;
   }
-  &::-moz-progress-bar {
-    background-color: var(--tema);
+  &:nth-child(2) {
+    opacity: 0;
+  }
+  &:nth-child(3) {
+    translate: 0 -6px;
+    rotate: -45deg;
+  }
+}
+header:not(.menu-em-linha) .menu-principal {
+  position: fixed;
+  inset: auto 0;
+  /* Colado embaixo da barra, qualquer que seja a altura dela; sem anchor(), na altura padrão. */
+  top: var(--spacing-menu);
+  top: anchor(--barra-menu bottom);
+  width: 100%;
+  max-height: calc(100dvh - var(--spacing-menu));
+  overflow: auto;
+  margin: 0;
+  /* Itens alinhados com a margem direita do conteúdo, como na barra. */
+  padding: 0.25rem max(calc(1rem + var(--spacing-margem)), calc((100% - var(--container-site)) / 2 + var(--spacing-margem))) 0.5rem;
+  border: 0;
+  border-bottom: 1px solid var(--divisoria);
+  background-color: var(--fundo);
+  color: var(--texto);
+  opacity: 0.95;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  &:popover-open {
+    display: flex;
+  }
+}
+/* Navegador sem popover (Safari antes do 17): o script abre e fecha a lista pelo atributo data-aberto. */
+@supports not selector(:popover-open) {
+  header:not(.menu-em-linha) .menu-principal {
+    display: none;
+    &[data-aberto] {
+      display: flex;
+    }
+  }
+}
+header.menu-em-linha {
+  & #linha-menu {
+    flex-wrap: nowrap;
+  }
+  & #linha-menu > * {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  & .botao-menu {
+    display: none;
+  }
+  & .menu-principal {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    margin-left: auto;
+  }
+}
+
+/* Barra de progresso da leitura, presa embaixo da barra de navegação. Ela cresce com a rolagem da página
+   pela própria rolagem (animation-timeline: scroll()), sem JavaScript, e acompanha a altura da página
+   quando um resumo abre. Navegador sem esse recurso: o script de Base.astro faz a conta. Com a
+   preferência por menos movimento, a barra não aparece. */
+.progresso {
+  display: none;
+  height: 2px;
+  background-color: var(--tema);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .progresso {
+    display: block;
+  }
+  @supports (animation-timeline: scroll()) {
+    @keyframes crescer-progresso {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+    .progresso {
+      animation: crescer-progresso auto linear;
+    }
+    /* Em regra à parte: na mesma regra, o minificador do CSS junta a linha do tempo ao atalho animation,
+       que não a aceita, e o navegador descarta a declaração inteira. */
+    #progresso {
+      animation-timeline: scroll(root block);
+    }
   }
 }
 

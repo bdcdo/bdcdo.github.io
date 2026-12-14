@@ -19,7 +19,10 @@ const textos = TEXTOS[lingua].blog;
 <Base lingua={lingua} titulo={`Blog: ${nome}`} descricao={textos.sobreTag(nome)}>
   <CabecalhoSecao titulo="Blog">
     <p class="text-texto-claro">
-      {textos.postsComTag} <strong class="font-semibold">#{nome}</strong> · <a href={urlBlog(lingua)}>{textos.verTodos}</a>
+      {textos.postsComTag} <strong class="font-semibold">#{nome}</strong> ·{" "}
+      <a href={urlBlog(lingua)} class="underline underline-offset-[0.15em]">
+        {textos.verTodos}
+      </a>
     </p>
   </CabecalhoSecao>
   <ul class="mb-10 list-none p-0">
